@@ -108,8 +108,10 @@ most specific matching type wins, whatever order the rules are written in.
 public Order saveOrder(Order order) { ... }
 ```
 
-* `type` is an array of exception classes, and subclasses match. It defaults to `Throwable`, so a rule without a
-  `type` matches any exception, and is used only when no more specific rule matches.
+* `type` takes **one or several** exception classes, and subclasses of each match: `type = IOException.class` and
+  `type = { IOException.class, TimeoutException.class }` are both valid, and one rule then covers all the listed
+  types. It defaults to `Throwable`, so a rule without a `type` matches any exception, and is used only when no more
+  specific rule matches.
 * The most specific match wins: the exact class beats its superclass, which beats that class's superclass, and so on.
   Every type in a `type` array is ranked on its own. If the same type appears in two rules, the first one written is
   used.

@@ -20,7 +20,16 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 @Repeatable(OnExceptions.class)
 public @interface OnException {
 
+	/**
+	 * The exception types this rule applies to: one or several, as in {@code type = IOException.class} or
+	 * {@code type = {IOException.class, TimeoutException.class}}. The subclasses of each type match too, unless a
+	 * more specific rule matches them. Defaults to {@link Throwable}, which matches every exception that no more
+	 * specific rule matches.
+	 */
 	Class<? extends Throwable>[] type() default {Throwable.class};
 
+	/**
+	 * What to log for the matching exceptions. An empty array logs nothing about them.
+	 */
 	ExceptionDetail[] detail();
 }
