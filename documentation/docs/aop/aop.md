@@ -48,7 +48,7 @@ public class OrderService {
         orders.forEach(self::place);          // each call goes through the aspects
     }
 
-    @Loggable
+    @LoggableMethod
     public void place(Order order) { ... }
 }
 ```

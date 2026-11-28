@@ -7,6 +7,9 @@ edit_uri: edit/main/documentation/docs/
 docs_dir: ./docs
 
 
+extra_css:
+  - stylesheets/extra.css
+
 theme:
   name: material
   logo: assets/mango-black.png
