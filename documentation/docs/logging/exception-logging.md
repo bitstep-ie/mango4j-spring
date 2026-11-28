@@ -114,6 +114,19 @@ public Order saveOrder(Order order) { ... }
   Every type in a `type` array is ranked on its own. If the same type appears in two rules, the first one written is
   used.
 * `detail` takes the same values as `logException`, and `{}` means nothing.
+
+A rule for a type covers every subclass of it, including `{}`, unless a subclass has a rule of its own. For example:
+
+```java
+@LoggableMethod
+@OnException(type = ValidationException.class, detail = {})                       // nothing, for every ValidationException
+@OnException(type = FieldValidationException.class, detail = { CLASS_NAME })      // except this one, and its subclasses
+public void validate(Form form) { ... }
+```
+
+A `SchemaValidationException extends ValidationException` logs nothing, a `FieldValidationException` logs its class,
+and so does a `RequiredFieldException extends FieldValidationException`, which has no rule of its own, so the nearest
+rule up its hierarchy applies. The order the rules are written in does not matter.
 * An exception that matches no rule uses the method's `logException`.
 
 ### Global rules
