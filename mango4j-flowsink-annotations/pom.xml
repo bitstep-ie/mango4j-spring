@@ -12,7 +12,7 @@
     </parent>
 
     <artifactId>mango4j-flowsink-annotations</artifactId>
-    <version>4.0.0-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
 
     <properties>
         <opentelemetry.api.version>1.53.0</opentelemetry.api.version>

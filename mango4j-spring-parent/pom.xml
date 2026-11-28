@@ -16,7 +16,7 @@
 
 
     <artifactId>mango4j-spring-parent</artifactId>
-    <version>4.0.0-SNAPSHOT</version>
+    <version>1.0.0-SNAPSHOT</version>
 
     <name>Mango4j Spring Parent</name>
     <description>Spring Boot support libraries for Mango4j</description>
