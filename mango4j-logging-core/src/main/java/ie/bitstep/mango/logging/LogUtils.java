@@ -185,8 +185,8 @@ public class LogUtils {
 		Map<String, Object> node = new LinkedHashMap<>();
 		String header = lines.isEmpty() ? t.getClass().getName() : lines.get(0);
 		int separator = header.indexOf(": ");
-		String reason = separator < 0 ? header : header.substring(0, separator);
-		node.put("exception", reason.endsWith(":") ? reason.substring(0, reason.length() - 1) : reason);
+		String exceptionClass = separator < 0 ? header : header.substring(0, separator);
+		node.put("exception", exceptionClass.endsWith(":") ? exceptionClass.substring(0, exceptionClass.length() - 1) : exceptionClass);
 
 		if (withMessage && separator >= 0 && separator + 2 < header.length()) {
 			node.put("message", header.substring(separator + 2));

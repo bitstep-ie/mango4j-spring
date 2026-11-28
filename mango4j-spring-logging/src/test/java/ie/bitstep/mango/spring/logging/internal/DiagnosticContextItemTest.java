@@ -74,7 +74,7 @@ class DiagnosticContextItemTest {
 		// then
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
 		assertThat(actual).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.testContextItemExceptionHasNoMessage\"," +
+			"{\"method\":\"DiagnosticContextItemTest.testContextItemExceptionHasNoMessage\",\"exception\":{\"class\":\"java.lang.RuntimeException\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "}"
 		);
 	}
@@ -94,7 +94,7 @@ class DiagnosticContextItemTest {
 		// then
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
 		assertThat(actual).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.testContextItemExceptionIsLoggableClass\",\"reason\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest$TestLoggableException\",\"exception\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest$TestLoggableException\",\"name\":\"BadThingHappened\"}," +
+			"{\"method\":\"DiagnosticContextItemTest.testContextItemExceptionIsLoggableClass\",\"exception\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest$TestLoggableException\",\"name\":\"BadThingHappened\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "}"
 		);
 	}
@@ -144,7 +144,7 @@ class DiagnosticContextItemTest {
 			"{\"method\":\"DiagnosticContextItemTest.toLoggable_whenFull\"," +
 				"\"params\":{\"p1\":\"v1\",\"p2\":\"v2\"}," +
 				"\"called\":[{\"method\":\"DiagnosticContextItemTest.toLoggable_whenEmpty\"}]," +
-				"\"reason\":\"failed\"," +
+				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
 				"\"responsetime\":230," +
 				"\"response\":{\"lname\":\"result9\"}}"

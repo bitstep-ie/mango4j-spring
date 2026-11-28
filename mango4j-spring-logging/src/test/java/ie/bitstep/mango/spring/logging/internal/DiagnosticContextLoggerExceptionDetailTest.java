@@ -19,7 +19,6 @@ import org.slf4j.event.Level;
 
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CAUSE;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CLASS_NAME;
-import static ie.bitstep.mango.logging.annotations.ExceptionDetail.REASON;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.MESSAGE;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -43,11 +42,11 @@ class DiagnosticContextLoggerExceptionDetailTest {
 		public void none() {
 		}
 
-		@LoggableMethod(logException = {REASON, CLASS_NAME})
+		@LoggableMethod(logException = {CLASS_NAME})
 		public void classOnly() {
 		}
 
-		@LoggableMethod(logException = {REASON, MESSAGE, CAUSE})
+		@LoggableMethod(logException = {MESSAGE, CAUSE})
 		public void messageAndCause() {
 		}
 
@@ -94,29 +93,29 @@ class DiagnosticContextLoggerExceptionDetailTest {
 	}
 
 	@Test
-	void classNameOnly_messageIsClassName() throws Exception {
+	void classNameOnly_logMessageIsEmpty() throws Exception {
 		IllegalStateException ex = new IllegalStateException("secret");
 		thrown(ex, "classOnly");
 		given(levelStrategy.getLogLevel(eq(ex), any())).willReturn(Level.WARN);
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("java.lang.IllegalStateException"));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
 	}
 
 	@Test
-	void messageAndCause_causeIsNotPartOfTheMessage() throws Exception {
+	void messageAndCause_logMessageIsEmpty() throws Exception {
 		RuntimeException ex = new RuntimeException("outer", new IllegalArgumentException("inner"));
 		thrown(ex, "messageAndCause");
 		given(levelStrategy.getLogLevel(eq(ex), any())).willReturn(Level.ERROR);
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.ERROR), any(), eq("outer"));
+		verify(loggerAdapter).logException(any(), eq(Level.ERROR), any(), eq(""));
 	}
 
 	@Test
-	void mixedDetail_droppedExceptionIsIgnoredForMessageAndLevel() throws Exception {
+	void mixedDetail_droppedExceptionIsIgnoredForLevel() throws Exception {
 		IllegalStateException dropped = new IllegalStateException("dropped");
 		RuntimeException logged = new RuntimeException("kept");
 		thrown(dropped, "none");
@@ -125,12 +124,12 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("kept"));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
 		verify(levelStrategy, never()).getLogLevel(eq(dropped), any());
 	}
 
 	@Test
-	void mixedDetail_messagesJoinedForLoggedExceptionsOnly() throws Exception {
+	void mixedDetail_oneEntryForTheLoggedExceptions() throws Exception {
 		RuntimeException first = new RuntimeException("first");
 		IllegalStateException dropped = new IllegalStateException("dropped");
 		IllegalArgumentException second = new IllegalArgumentException("second");
@@ -141,11 +140,11 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("first; java.lang.IllegalArgumentException"));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
 	}
 
 	@Test
-	void sameExceptionRecordedTwice_messageHasItOnce() throws Exception {
+	void sameExceptionRecordedTwice_oneEntry() throws Exception {
 		RuntimeException ex = new RuntimeException("kept");
 		thrown(ex, "defaults");
 		thrown(ex, "defaults");    // e.g. a parent that opted in with @OnException
@@ -153,11 +152,11 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("kept"));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
 	}
 
 	@Test
-	void differentExceptionsWithTheSameText_bothJoined() throws Exception {
+	void severalExceptions_oneEntry() throws Exception {
 		RuntimeException first = new RuntimeException("same");
 		RuntimeException second = new RuntimeException("same");
 		thrown(first, "defaults");
@@ -166,7 +165,7 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("same; same"));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
 	}
 
 	@Test
@@ -186,6 +185,6 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("kept"));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
 	}
 }

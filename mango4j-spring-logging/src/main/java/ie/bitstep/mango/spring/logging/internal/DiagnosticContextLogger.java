@@ -1,11 +1,9 @@
 package ie.bitstep.mango.spring.logging.internal;
 
-import ie.bitstep.mango.logging.LogUtils;
 
 import ie.bitstep.mango.logging.internal.LoggerMapper;
 
 import ie.bitstep.mango.spring.aop.ThrowableInfo;
-import ie.bitstep.mango.logging.LogUtils;
 import ie.bitstep.mango.logging.adapter.LoggerAdapter;
 import ie.bitstep.mango.logging.annotations.LoggableMethod;
 import ie.bitstep.mango.spring.logging.dc.DiagnosticContext;
@@ -16,12 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
 import java.util.Comparator;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -115,20 +109,12 @@ public class DiagnosticContextLogger {
 				.max(Comparator.reverseOrder())
 				.orElse(Level.INFO);
 
-			// the same exception can be recorded on several items (a parent opting in with @OnException):
-			// it is emitted as an exception node on each, but its text is only joined into the message once
-			Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-			String exceptionMessage = toLog.stream()
-				.filter(ti -> seen.add(ti.getThrowable()))
-				.map(ti -> LogUtils.toLogSafeValue(ExceptionDetailResolver.describe(
-					ti.getThrowable(), ExceptionDetailResolver.resolve(ti.getMethodInfo(), ti.getThrowable()))))
-				.filter(m -> m != null && !m.isEmpty())
-				.collect(Collectors.joining("; "));
-
+			// everything about the exception is in the structured exception and stacktrace nodes, so the log message
+			// itself is left empty rather than repeating (and joining) the same text
 			loggerAdapter.logException(dcLogger,
 				logLevel,
 				LoggerMapper.toLoggable(dc),
-				exceptionMessage);
+				"");
 		} catch (Exception e) {
 			logger.error("Failed to log exception", e);
 		}

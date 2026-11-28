@@ -16,7 +16,6 @@ import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CAUSE;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CLASS_NAME;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.EXCEPTION;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.MESSAGE;
-import static ie.bitstep.mango.logging.annotations.ExceptionDetail.REASON;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.STACK_TRACE;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -39,23 +38,23 @@ class DiagnosticContextItemExceptionDetailTest {
 		public void defaults() {
 		}
 
-		@LoggableMethod(logException = {REASON, MESSAGE})
-		public void reasonOnly() {
+		@LoggableMethod(logException = {MESSAGE})
+		public void messageOnly() {
 		}
 
 		@LoggableMethod(logException = {EXCEPTION})
 		public void exceptionOnly() {
 		}
 
-		@LoggableMethod(logException = {REASON, CLASS_NAME})
+		@LoggableMethod(logException = {CLASS_NAME})
 		public void classNameOnly() {
 		}
 
 		@LoggableMethod(logException = {MESSAGE, STACK_TRACE})
-		public void messageWithoutReason() {
+		public void messageAndStackTrace() {
 		}
 
-		@LoggableMethod(logException = {REASON, CLASS_NAME, STACK_TRACE})
+		@LoggableMethod(logException = {CLASS_NAME, STACK_TRACE})
 		public void classNameWithStackTrace() {
 		}
 
@@ -67,19 +66,15 @@ class DiagnosticContextItemExceptionDetailTest {
 		public void causeStackTrace() {
 		}
 
-		@LoggableMethod(logException = {REASON, CAUSE})
-		public void reasonAndCause() {
-		}
-
-		@LoggableMethod(logException = {REASON, MESSAGE, CAUSE, STACK_TRACE})
-		public void reasonCauseStackTrace() {
+		@LoggableMethod(logException = {MESSAGE, CAUSE})
+		public void messageAndCause() {
 		}
 
 		@LoggableMethod(logException = {CAUSE})
 		public void causeOnly() {
 		}
 
-		@LoggableMethod(logException = {REASON, CLASS_NAME, CAUSE, STACK_TRACE})
+		@LoggableMethod(logException = {CLASS_NAME, CAUSE, STACK_TRACE})
 		public void classNameAndCause() {
 		}
 
@@ -108,13 +103,14 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void loggableClassException_default_logsReasonTextAndExceptionFieldsSeparately() throws Exception {
+	void loggableClassException_default_logsClassMessageAndExceptionFieldsTogether() throws Exception {
 		Map<String, Object> loggable = loggable("defaults", new SecretException("X-42"));
 
-		assertThat(loggable).containsEntry("reason", "failed").containsKey("stacktrace");
+		assertThat(loggable).containsKey("stacktrace");
 		assertThat(exceptionOf(loggable)).containsExactly(
-			Map.entry("class", SecretException.class.getName()), Map.entry("code", "X-42"));
-		assertThat(LoggerMapper.loggableToJsonString(loggable)).contains("\"exception\":{\"class\":\"" + SecretException.class.getName() + "\",\"code\":\"X-42\"}");
+			Map.entry("class", SecretException.class.getName()), Map.entry("message", "failed"), Map.entry("code", "X-42"));
+		assertThat(LoggerMapper.loggableToJsonString(loggable)).contains("\"exception\":{\"class\":\"" + SecretException.class.getName()
+			+ "\",\"message\":\"failed\",\"code\":\"X-42\"}");
 	}
 
 	@LoggableClass
@@ -136,33 +132,36 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void loggableClassException_exceptionOnly_noReasonText() throws Exception {
+	void loggableClassException_exceptionOnly_fieldsWithoutClassOrMessage() throws Exception {
 		Map<String, Object> loggable = loggable("exceptionOnly", new SecretException("X-42"));
 
-		assertThat(loggable).containsKey("exception").doesNotContainKeys("reason", "stacktrace");
+		assertThat(exceptionOf(loggable)).containsExactly(Map.entry("code", "X-42"));
+		assertThat(loggable).doesNotContainKey("stacktrace");
 	}
 
 	@Test
-	void loggableClassException_reasonOnly_noExceptionFields() throws Exception {
-		Map<String, Object> loggable = loggable("reasonOnly", new SecretException("X-42"));
+	void loggableClassException_messageOnly_noClassAndNoExceptionFields() throws Exception {
+		Map<String, Object> loggable = loggable("messageOnly", new SecretException("X-42"));
 
-		assertThat(loggable).containsEntry("reason", "failed").doesNotContainKey("exception");
+		assertThat(exceptionOf(loggable)).containsExactly(Map.entry("message", "failed"));
+		assertThat(loggable).doesNotContainKey("stacktrace");
 		assertThat(LoggerMapper.loggableToJsonString(loggable)).doesNotContain("X-42");
 	}
 
 	@Test
-	void loggableClassException_classNameOnly_reasonIsClassNameAndFieldsAreNotLogged() throws Exception {
+	void loggableClassException_classNameOnly_onlyTheClassAndNoFieldsOrMessage() throws Exception {
 		Map<String, Object> loggable = loggable("classNameOnly", new SecretException("X-42"));
 
-		assertThat(loggable).containsEntry("reason", SecretException.class.getName()).doesNotContainKey("exception");
+		assertThat(exceptionOf(loggable)).containsExactly(Map.entry("class", SecretException.class.getName()));
 		assertThat(LoggerMapper.loggableToJsonString(loggable)).doesNotContain("X-42");
 	}
 
 	@Test
-	void messageWithoutReason_noReasonText_butStackTraceStillLogged() throws Exception {
-		Map<String, Object> loggable = loggable("messageWithoutReason", new SecretException("X-42"));
+	void messageAndStackTrace_messageIsInExceptionAndTrace_butNoFieldsOrClass() throws Exception {
+		Map<String, Object> loggable = loggable("messageAndStackTrace", new SecretException("X-42"));
 
-		assertThat(loggable).doesNotContainKeys("reason", "exception").containsKey("stacktrace");
+		assertThat(exceptionOf(loggable)).containsExactly(Map.entry("message", "failed"));
+		assertThat(loggable).containsKey("stacktrace");
 	}
 
 	/** the stack trace object of an item, or a cause object (which is itself a stack trace object) */
@@ -221,10 +220,10 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void stackTrace_withMessageSelectedButNoReason_stillShowsMessageInTraceOnly() throws Exception {
-		Map<String, Object> loggable = loggable("messageWithoutReason", new RuntimeException("outer-msg"));
+	void stackTrace_withMessageSelected_messageIsInTheExceptionAndTheTrace() throws Exception {
+		Map<String, Object> loggable = loggable("messageAndStackTrace", new RuntimeException("outer-msg"));
 
-		assertThat(loggable).doesNotContainKey("reason");
+		assertThat(exceptionOf(loggable)).containsEntry("message", "outer-msg");
 		assertThat(stackTraceOf(loggable).get(0)).contains("outer-msg");
 	}
 
@@ -245,7 +244,7 @@ class DiagnosticContextItemExceptionDetailTest {
 		RuntimeException ex = new RuntimeException("outer-msg", new IllegalStateException("inner-msg"));
 		ex.addSuppressed(new IllegalArgumentException("suppressed-msg"));
 
-		for (String method : new String[]{"messageWithoutReason", "classNameWithStackTrace", "stackTraceOnly"}) {
+		for (String method : new String[]{"messageAndStackTrace", "classNameWithStackTrace", "stackTraceOnly"}) {
 			Map<String, Object> loggable = loggable(method, ex);
 
 			assertThat(causeOf(loggable)).isNull();
@@ -261,12 +260,12 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void cause_eachCauseIsNestedInsideTheStackTraceOfItsParent_andReasonIsNotSuffixed() throws Exception {
+	void cause_eachCauseIsNestedInsideTheStackTraceOfItsParent_andTheMessageIsNotSuffixed() throws Exception {
 		RuntimeException ex = new RuntimeException("outer", new IllegalStateException("middle", new IllegalArgumentException("inner")));
 
-		Map<String, Object> loggable = loggable("reasonCauseStackTrace", ex);
+		Map<String, Object> loggable = loggable("messageCauseStackTrace", ex);
 
-		assertThat(loggable).containsEntry("reason", "outer");
+		assertThat(exceptionOf(loggable)).containsEntry("message", "outer");
 		assertThat(causeOf(loggable)).containsEntry("message", "middle");
 		assertThat(causeOf(causeOf(loggable))).containsEntry("message", "inner");
 		assertThat(causeOf(causeOf(causeOf(loggable)))).isNull();
@@ -276,41 +275,42 @@ class DiagnosticContextItemExceptionDetailTest {
 	void cause_withoutStackTrace_doesNothing() throws Exception {
 		RuntimeException ex = new RuntimeException("outer", new IllegalStateException("inner"));
 
-		Map<String, Object> loggable = loggable("reasonAndCause", ex);
+		Map<String, Object> loggable = loggable("messageAndCause", ex);
 
-		assertThat(loggable).containsEntry("reason", "outer").doesNotContainKeys("stacktrace", "cause");
+		assertThat(exceptionOf(loggable)).containsEntry("message", "outer");
+		assertThat(loggable).doesNotContainKeys("stacktrace", "cause");
 	}
 
 	@Test
 	void cause_selectedButNoCause_noCauseObject() throws Exception {
-		Map<String, Object> loggable = loggable("reasonCauseStackTrace", new RuntimeException("outer"));
+		Map<String, Object> loggable = loggable("messageCauseStackTrace", new RuntimeException("outer"));
 
-		assertThat(loggable).containsEntry("reason", "outer");
+		assertThat(exceptionOf(loggable)).containsEntry("message", "outer");
 		assertThat(causeOf(loggable)).isNull();
 		assertThat(traceObject(loggable)).doesNotContainKey("cause");
 	}
 
 	@Test
-	void cause_selectedWithoutReasonOrStackTrace_nothingToShow() throws Exception {
+	void cause_selectedWithoutStackTrace_nothingToShow() throws Exception {
 		Map<String, Object> loggable = loggable("causeOnly", new RuntimeException("outer", new IllegalStateException("inner")));
 
-		assertThat(loggable).doesNotContainKeys("reason", "stacktrace", "exception");
+		assertThat(loggable).doesNotContainKeys("stacktrace", "exception");
 	}
 
 	@Test
-	void cause_defaultDetail_causeNodeHasItsOwnReasonAndStackTrace() throws Exception {
+	void cause_defaultDetail_causeNodeHasItsOwnMessageAndStackTrace() throws Exception {
 		RuntimeException ex = new RuntimeException("outer", new IllegalStateException("inner"));
 
 		Map<String, Object> loggable = loggable("defaults", ex);
 
-		assertThat(loggable).containsEntry("reason", "outer");
+		assertThat(exceptionOf(loggable)).containsEntry("message", "outer");
 		assertThat(causeOf(loggable)).containsEntry("message", "inner");
 		assertThat(stackTraceOf(causeOf(loggable)).get(0)).isEqualTo("java.lang.IllegalStateException: inner");
 	}
 
 	@Test
 	void cause_depthIsLimitedToFiveNestedNodes() throws Exception {
-		Map<String, Object> loggable = loggable("reasonCauseStackTrace", chain(9));    // top + 8 causes
+		Map<String, Object> loggable = loggable("messageCauseStackTrace", chain(9));    // top + 8 causes
 
 		assertThat(causeDepth(loggable)).isEqualTo(DiagnosticContextItem.MAX_CAUSE_DEPTH).isEqualTo(5);
 		Map<String, Object> node = loggable;
@@ -323,9 +323,9 @@ class DiagnosticContextItemExceptionDetailTest {
 
 	@Test
 	void cause_exactlyFiveCauses_allShown_andFewerAreNotPadded() throws Exception {
-		assertThat(causeDepth(loggable("reasonCauseStackTrace", chain(6)))).isEqualTo(5);    // top + 5 causes
-		assertThat(causeDepth(loggable("reasonCauseStackTrace", chain(3)))).isEqualTo(2);
-		assertThat(causeDepth(loggable("reasonCauseStackTrace", chain(1)))).isZero();
+		assertThat(causeDepth(loggable("messageCauseStackTrace", chain(6)))).isEqualTo(5);    // top + 5 causes
+		assertThat(causeDepth(loggable("messageCauseStackTrace", chain(3)))).isEqualTo(2);
+		assertThat(causeDepth(loggable("messageCauseStackTrace", chain(1)))).isZero();
 	}
 
 	@Test
@@ -334,29 +334,29 @@ class DiagnosticContextItemExceptionDetailTest {
 		RuntimeException b = new RuntimeException("b", a);
 		a.initCause(b);
 
-		Map<String, Object> loggable = loggable("reasonCauseStackTrace", a);
+		Map<String, Object> loggable = loggable("messageCauseStackTrace", a);
 
-		assertThat(loggable).containsEntry("reason", "a");
+		assertThat(exceptionOf(loggable)).containsEntry("message", "a");
 		assertThat(causeOf(loggable)).containsEntry("message", "b").doesNotContainKey("cause");
 	}
 
 	@Test
-	void cause_wrapperWithDerivedMessage_reasonIsClassNameAndCauseTextIsInTheCauseNode() throws Exception {
+	void cause_wrapperWithDerivedMessage_hasNoMessageAndCauseTextIsInTheCauseNode() throws Exception {
 		RuntimeException wrapper = new RuntimeException(new IllegalStateException("inner-MSG"));
 
-		Map<String, Object> loggable = loggable("reasonCauseStackTrace", wrapper);
+		Map<String, Object> loggable = loggable("messageCauseStackTrace", wrapper);
 
-		assertThat(loggable).containsEntry("reason", "java.lang.RuntimeException");
+		assertThat(loggable).doesNotContainKey("exception");    // MESSAGE only, and the wrapper has no message of its own
 		assertThat(causeOf(loggable)).containsEntry("message", "inner-MSG");
 	}
 
 	@Test
-	void cause_withClassName_causeReasonIsItsClassName() throws Exception {
+	void cause_withClassName_causeIsItsClassNameOnly() throws Exception {
 		RuntimeException ex = new RuntimeException("outer-msg", new IllegalStateException("inner-msg"));
 
 		Map<String, Object> loggable = loggable("classNameAndCause", ex);
 
-		assertThat(loggable).containsEntry("reason", "java.lang.RuntimeException");
+		assertThat(exceptionOf(loggable)).containsExactly(Map.entry("class", "java.lang.RuntimeException"));
 		assertThat(causeOf(loggable)).containsEntry("exception", "java.lang.IllegalStateException").doesNotContainKey("message");
 		assertThat(LoggerMapper.loggableToJsonString(loggable)).doesNotContain("outer-msg").doesNotContain("inner-msg");
 	}
@@ -375,7 +375,7 @@ class DiagnosticContextItemExceptionDetailTest {
 		assertThat(topException).containsEntry("class", PaymentDeclinedException.class.getName())
 			.containsEntry("orderId", "1042").containsEntry("cardNumber", "4111********1111").containsEntry("declineCode", "05");
 
-		// causes are reason + stack trace only: "exception" is just the exception that was thrown
+		// causes are message + stack trace only: "exception" is just the exception that was thrown
 		Map<String, Object> cause = causeOf(loggable);
 		assertThat(cause).containsEntry("message", "Account locked after 5 failed attempts")
 			.containsEntry("exception", AccountLockedException.class.getName());    // just the class name: no @LoggableField values
@@ -399,17 +399,18 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void exceptionSelectedButClassNotLoggable_noExceptionKey() throws Exception {
+	void exceptionSelectedButClassNotLoggable_onlyClassAndMessage() throws Exception {
 		Map<String, Object> loggable = loggable("defaults", new IllegalStateException("plain"));
 
-		assertThat(loggable).containsEntry("reason", "plain").doesNotContainKey("exception");
+		assertThat(exceptionOf(loggable)).containsExactly(
+			Map.entry("class", "java.lang.IllegalStateException"), Map.entry("message", "plain"));
 	}
 
 	@Test
-	void emptyDetail_neitherReasonNorExceptionNorStackTrace() throws Exception {
+	void emptyDetail_neitherExceptionNorStackTrace() throws Exception {
 		Map<String, Object> loggable = loggable("none", new SecretException("X-42"));
 
-		assertThat(loggable).doesNotContainKeys("reason", "exception", "stacktrace");
+		assertThat(loggable).doesNotContainKeys("exception", "stacktrace");
 	}
 
 	@Test

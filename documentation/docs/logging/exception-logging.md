@@ -7,8 +7,9 @@ Elasticsearch and reads into a typed class.
 
 ## How it works
 
-Out of the box a method that throws logs a `reason` (the message), the fields of the exception if its class is
-a `@LoggableClass`, and the stack trace with its causes:
+Out of the box a method that throws logs an `exception` object (the class, the message and, if its class is a
+`@LoggableClass`, its fields) and the stack trace with its causes. The log entry's own message is left empty:
+everything is in the structured output.
 
 ```java
 @LoggableMethod
@@ -20,8 +21,12 @@ public Order placeOrder(OrderRequest request) {
 
 ```json
 {
-  "reason": "Payment declined for order 1042",
-  "exception": { "class": "com.acme.PaymentDeclinedException", "orderId": "1042", "cardNumber": "4111********1111" },
+  "exception": {
+    "class": "com.acme.PaymentDeclinedException",
+    "message": "Payment declined for order 1042",
+    "orderId": "1042",
+    "cardNumber": "4111********1111"
+  },
   "stacktrace": {
     "exception": "com.acme.PaymentDeclinedException",
     "message": "Payment declined for order 1042",
@@ -47,20 +52,20 @@ to least specific: [`@OnException`](#per-exception-type-onexception) on the meth
 
 | Value | Output key | What it logs |
 |---|---|---|
-| `REASON` | `reason` | Switches the text `reason` on. `CLASS_NAME` and `MESSAGE` shape its content; with neither, it is the message. |
-| `CLASS_NAME` | `reason` | The exception class name, as the `reason` text. Needs `REASON`. |
-| `MESSAGE` | `reason`, `stacktrace.message` | The (sanitised) message, in the `reason` text with `REASON` and as `stacktrace.message` with `STACK_TRACE`. With `CLASS_NAME` the text is `ClassName: message`. |
-| `CAUSE` | `stacktrace.cause` | Nests the cause inside the stack trace object, up to 5 levels deep. Needs `STACK_TRACE`. |
-| `EXCEPTION` | `exception` | The `@LoggableField` values of the exception that was thrown, with `@Mask` applied, if its class is a `@LoggableClass`. |
+| `CLASS_NAME` | `exception.class` | The exception class name. |
+| `MESSAGE` | `exception.message`, `stacktrace.message` | The (sanitised) message: in `exception` and, with `STACK_TRACE`, in the stack trace. An exception without a message of its own logs none. |
+| `EXCEPTION` | `exception` | The `@LoggableField` values of the exception that was thrown, with `@Mask` applied, if its class is a `@LoggableClass`. They sit in the same `exception` object as `class` and `message`. |
 | `STACK_TRACE` | `stacktrace` | The stack trace as an object: `exception`, `message`, `frames` and, with `CAUSE`, `cause`. |
+| `CAUSE` | `stacktrace.cause` | Nests the cause inside the stack trace object, up to 5 levels deep. Needs `STACK_TRACE`. |
 
-The default is `{ REASON, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE }`. An empty list, `{}`, logs nothing about the
+The default is `{ CLASS_NAME, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE }`. An empty list, `{}`, logs nothing about the
 exception.
 
 !!! note "Values that depend on others"
-    `CLASS_NAME` and `MESSAGE` have no effect on `reason` without `REASON`, and `CAUSE` has no effect without
-    `STACK_TRACE`: on its own it does nothing. `MESSAGE` is also what puts a `message` in the stack trace, so a
-    stack trace without `MESSAGE` never contains the exception message.
+    `CAUSE` has no effect without `STACK_TRACE`: on its own it does nothing. `MESSAGE` is also what puts a `message`
+    in the stack trace, so a stack trace without `MESSAGE` never contains the exception message. `CLASS_NAME` and
+    `MESSAGE` are independent of each other: to log the type of an exception without its message, which may hold
+    personal data, use `{ CLASS_NAME }`.
 
 ### Per method: logException
 
@@ -68,10 +73,10 @@ exception.
 @LoggableMethod(logException = {})                                    // log nothing, the caller handles it
 public Order lookup(long id) { ... }
 
-@LoggableMethod(logException = { REASON, CLASS_NAME })               // the type only, the message may hold PII
+@LoggableMethod(logException = { CLASS_NAME })                        // the type only, the message may hold PII
 public Order place(OrderRequest request) { ... }
 
-@LoggableMethod(logException = { REASON, MESSAGE, STACK_TRACE })     // the message and the trace, no cause chain
+@LoggableMethod(logException = { MESSAGE, STACK_TRACE })            // the message and the trace, no cause chain
 public void reconcile() { ... }
 ```
 
@@ -83,8 +88,8 @@ most specific matching type wins, whatever order the rules are written in.
 ```java
 @LoggableMethod
 @OnException(type = NotFoundException.class, detail = {})                               // nothing
-@OnException(type = { IOException.class, TimeoutException.class }, detail = { REASON, CLASS_NAME })
-@OnException(detail = { REASON, MESSAGE, CAUSE, STACK_TRACE })                           // everything else
+@OnException(type = { IOException.class, TimeoutException.class }, detail = { CLASS_NAME })
+@OnException(detail = { MESSAGE, CAUSE, STACK_TRACE })                                  // everything else
 public Order saveOrder(Order order) { ... }
 ```
 
@@ -107,8 +112,8 @@ declared in, and an exception that matches no rule falls through to the method's
 ExceptionDetailStrategy exceptionDetailStrategy() {
     return ExceptionDetailRules.builder()
         .on(NotFoundException.class)                                // no detail: log nothing
-        .on(ValidationException.class, REASON, CLASS_NAME)
-        .on(DataAccessException.class, REASON, MESSAGE, CAUSE, STACK_TRACE)
+        .on(ValidationException.class, CLASS_NAME)
+        .on(DataAccessException.class, CLASS_NAME, MESSAGE, CAUSE, STACK_TRACE)
         .build();
 }
 ```
@@ -152,8 +157,7 @@ public Order placeOrder(OrderRequest request) {
 * The check is on the exception instance and on the last method the parent called. A parent that catches the
   exception and throws a **new** one, with or without the original as its cause, records its own exception, and the
   child's is still logged under the child.
-* When the same exception is recorded on several methods, it is shown on each of them, and the log message lists it
-  once.
+* When the same exception is recorded on several methods, it is shown on each of them.
 
 !!! warning "A child that logs nothing"
     If the child has `logException = {}` and a parent only propagates its exception, nothing at all is logged for
@@ -166,20 +170,24 @@ Every key has one type at every depth, so the output can be indexed and read int
 
 | Key | Type | Present when |
 |---|---|---|
-| `reason` | string | `REASON`: the class name and/or message of the exception that was thrown |
-| `exception` | object | `EXCEPTION`, and the thrown exception's class is a `@LoggableClass`. Always has `class`, then the `@LoggableField` values. A field named `class` cannot override it. |
+| `exception` | object | At least one of `CLASS_NAME`, `MESSAGE` or `EXCEPTION` applies |
+| `exception.class` | string | `CLASS_NAME`: the class of the exception that was thrown |
+| `exception.message` | string | `MESSAGE`, and the exception has a message of its own |
+| `exception.<field>` | any | `EXCEPTION`, and the exception's class is a `@LoggableClass`: its `@LoggableField` values. A field named `class` or `message` cannot override those keys. |
 | `stacktrace` | object | `STACK_TRACE` |
 | `stacktrace.exception` | string | always: the exception class |
 | `stacktrace.message` | string | `MESSAGE`, and the exception has a message |
 | `stacktrace.frames` | list of objects | always: `class`, `method`, and `file` and `line` when known |
 | `stacktrace.cause` | object | `CAUSE`, and there is a cause. Same shape as `stacktrace`, nested at most 5 levels deep |
 
+The log entry's own message, the text next to the structured data, is always empty.
+
 * A message that the JDK derived from the cause, as in `new RuntimeException(cause)`, is not shown as the
   exception's message, because it is the cause's.
 * Circular causes stop at the repeat. Suppressed exceptions are not logged.
 * The stack trace sanitisers (for example `IgnoredPackageSanitiser`) apply to every `frames` list.
-* The top-level `exception` (the `@LoggableClass` fields) and `stacktrace.exception` (the class name) are different
-  paths.
+* `exception` describes the exception that was thrown. `stacktrace.exception` is a class name inside the stack
+  trace, and each nested `cause` has its own. They are different paths.
 
 ### Splunk
 
@@ -187,7 +195,8 @@ Ingest the events as JSON (`KV_MODE = json`, or `| spath` in the search). The fi
 
 | Field | Value |
 |---|---|
-| `reason` | `Payment declined for order 1042` |
+| `exception.class` | `com.acme.PaymentDeclinedException` |
+| `exception.message` | `Payment declined for order 1042` |
 | `exception.cardNumber` | `4111********1111` |
 | `stacktrace.exception` | `com.acme.PaymentDeclinedException` |
 | `stacktrace.frames{}.method` | `charge` |
@@ -224,12 +233,14 @@ changes as listed below.
 
 !!! warning "Changes to existing output"
     * `logException = true` and `logException = false` no longer compile: use the default, or `{}`.
-    * An array without `REASON` logs no `reason` text: `{ MESSAGE }` becomes `{ REASON, MESSAGE }`.
+    * There is no `reason` field and no `REASON` detail value. The class name and the message are `exception.class`
+      and `exception.message`, chosen with `CLASS_NAME` and `MESSAGE`.
+    * The log entry's own message is empty. It used to hold the messages of the exceptions joined with `; `.
     * `stacktrace` is an object (`exception`, `message`, `frames`, `cause`), not a list of lines. There are no
-      `Caused by:` or `Suppressed:` lines, and no `; Cause: ...` suffix on `reason`.
-    * The fields of a `@LoggableClass` exception are under `exception` (with a `class` field), not inside `reason`,
-      and only for the exception that was thrown, not its causes.
-    * Exceptions are recorded on the method that threw them, so the root method no longer carries the `reason`
+      `Caused by:` or `Suppressed:` lines, and no `; Cause: ...` suffix on the message.
+    * The fields of a `@LoggableClass` exception are in `exception`, next to `class` and `message`, and only for the
+      exception that was thrown, not its causes.
+    * Exceptions are recorded on the method that threw them, so the root method no longer carries the `exception`
       and `stacktrace` of an exception that a child threw.
 
 ## Scenarios

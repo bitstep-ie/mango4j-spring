@@ -724,7 +724,7 @@ class DiagnosticContextTest {
 				"\"method\":\"DiagnosticContextTest.push_whenRoot\"," +
 				"\"called\":[" +
 				"{\"method\":\"DiagnosticContextTest.push_whenFirstChild\"," +
-				"\"reason\":\"failed5\"," +     // exception goes into the current method
+				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +     // exception goes into the current method
 				"\"stacktrace\":" + jsonStackTrace + "}]}");
 
 		assertThat(dc.getThrown()).hasSize(1);
@@ -785,7 +785,7 @@ class DiagnosticContextTest {
 				"\"method\":\"DiagnosticContextTest.push_whenRoot\"," +
 				"\"called\":[" +
 				"{\"method\":\"DiagnosticContextTest.push_whenFirstChild\"," +
-				"\"reason\":\"failed5\"," +     // exception goes into the current method
+				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +     // exception goes into the current method
 				"\"stacktrace\":" + jsonStackTrace + "}]}");
 
 		assertThat(dc.getThrown()).hasSize(1);

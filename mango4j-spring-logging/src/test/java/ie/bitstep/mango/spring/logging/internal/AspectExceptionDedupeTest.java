@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CLASS_NAME;
-import static ie.bitstep.mango.logging.annotations.ExceptionDetail.REASON;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.MESSAGE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -38,7 +37,7 @@ class AspectExceptionDedupeTest {
 	}
 
 	static class ClassNameOnlyChild {
-		@LoggableMethod(logException = {REASON, CLASS_NAME})
+		@LoggableMethod(logException = {CLASS_NAME})
 		public void fail() {
 		}
 	}
@@ -58,7 +57,7 @@ class AspectExceptionDedupeTest {
 
 	static class OptInParent {
 		@LoggableMethod
-		@OnException(type = IllegalStateException.class, detail = {REASON, MESSAGE})
+		@OnException(type = IllegalStateException.class, detail = {MESSAGE})
 		public void call() {
 		}
 	}
@@ -131,10 +130,12 @@ class AspectExceptionDedupeTest {
 	}
 
 	@Test
-	void defaultDetail_outputHasReasonAndStackTrace() throws Throwable {
+	void defaultDetail_outputHasExceptionAndStackTrace() throws Throwable {
 		parentCallsFailingChild(new PlainParent(), new IllegalStateException("boom-secret"));
 
-		assertThat(jsonAtExit).contains("\"reason\":\"boom-secret\"").contains("\"stacktrace\"");
+		assertThat(jsonAtExit)
+			.contains("\"exception\":{\"class\":\"java.lang.IllegalStateException\",\"message\":\"boom-secret\"}")
+			.contains("\"stacktrace\"");
 	}
 
 	@Test
@@ -142,7 +143,7 @@ class AspectExceptionDedupeTest {
 		parentCallsFailingChild(new PlainParent(), new ClassNameOnlyChild(), new IllegalStateException("boom-secret"));
 
 		assertThat(jsonAtExit)
-			.contains("\"reason\":\"java.lang.IllegalStateException\"")
+			.contains("\"exception\":{\"class\":\"java.lang.IllegalStateException\"}")
 			.doesNotContain("boom-secret")
 			.doesNotContain("\"stacktrace\"");
 	}
@@ -151,6 +152,6 @@ class AspectExceptionDedupeTest {
 	void onExceptionWithEmptyDetail_nothingLoggedForException() throws Throwable {
 		parentCallsFailingChild(new PlainParent(), new OnExceptionChild(), new IllegalStateException("boom-secret"));
 
-		assertThat(jsonAtExit).doesNotContain("boom-secret").doesNotContain("\"reason\"").doesNotContain("\"stacktrace\"");
+		assertThat(jsonAtExit).doesNotContain("boom-secret").doesNotContain("\"exception\"").doesNotContain("\"stacktrace\"");
 	}
 }

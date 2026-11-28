@@ -41,7 +41,7 @@ public void funMethod() {
 
     If set to true will log the response from the method
 
-* logException, default `{ REASON, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE }`
+* logException, default `{ CLASS_NAME, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE }`
 
     What to log when this method throws, as an array of `ExceptionDetail` values. `{}` logs nothing about the
     exception. `@OnException` and global rules can override it per exception type. See
@@ -49,7 +49,7 @@ public void funMethod() {
     method that threw it.
 
     ```java
-    @LoggableMethod(logException = { ExceptionDetail.REASON, ExceptionDetail.CLASS_NAME })
+    @LoggableMethod(logException = { ExceptionDetail.CLASS_NAME })
     public void funMethodThatThrows() {
     ```
 

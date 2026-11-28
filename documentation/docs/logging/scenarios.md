@@ -8,8 +8,9 @@ Generated from `ExceptionLoggingScenariosTest` (`mango4j-spring-logging`), which
 
 Two behaviours worth knowing, both visible below:
 
+- The log entry's own message is always empty: everything about the exception is in the structured `exception` and `stacktrace` nodes of the log.
 - A child with `@LoggableMethod(logException = {})` that propagates through a plain parent leaves **no log entry at all** (the child logs nothing by choice; the parent skips the same instance).
-- When a parent opts in with `@OnException`, the exception is recorded on both items (two `reason`s) but the joined log *message* lists it once.
+- When a parent opts in with `@OnException`, the exception is recorded on both items (two `exception` nodes).
 
 
 ## 1. `singleMethod_default_logsMessageCauseAndStackTrace` — ✅
@@ -23,18 +24,20 @@ void call() {
 }
 ```
 
-**Expected:** One ERROR entry, message `boom`. `reason` is `boom`; `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.
+**Expected:** One ERROR entry with an empty log message. `exception` has the `class` and the `message` (`boom`); `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "DefaultDetail.call",
-  "reason": "boom",
+  "exception": {
+    "class": "java.lang.IllegalStateException",
+    "message": "boom"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -54,7 +57,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_default_logsMessageCauseAndStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 442
+          "line": 446
         }
       ]
     }
@@ -87,24 +90,25 @@ void call() {
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, CLASS_NAME})
+@LoggableMethod(logException = {CLASS_NAME})
 void call() {
     throw new IllegalStateException("boom-secret");
 }
 ```
 
-**Expected:** Reason is the class name only; message text and stack trace are absent.
+**Expected:** `exception` has only the `class`; the message text and the stack trace are absent.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'java.lang.IllegalStateException'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ClassNameOnly.call",
-  "reason": "java.lang.IllegalStateException",
+  "exception": {
+    "class": "java.lang.IllegalStateException"
+  },
   "responsetime": 0
 }
 ```
@@ -114,29 +118,30 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void call() {
     throw new IllegalStateException("boom", new IllegalArgumentException("inner"));
 }
 ```
 
-**Expected:** Reason is `boom`; the cause and the stack trace are absent.
+**Expected:** `exception` has only the `message` (`boom`); the class, the cause and the stack trace are absent.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageOnly.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "responsetime": 0
 }
 ```
 
-## 5. `singleMethod_stackTraceOnly_stackTraceWithoutReason` — ✅
+## 5. `singleMethod_stackTraceOnly_stackTraceWithoutExceptionNode` — ✅
 
 **Setup:**
 
@@ -147,13 +152,12 @@ void call() {
 }
 ```
 
-**Expected:** `stacktrace` has the exception class and its `frames` but no `message` (MESSAGE is not selected); no top-level `reason`; empty log message.
+**Expected:** `stacktrace` has the exception class and its `frames` but no `message` (MESSAGE is not selected); there is no `exception` node (neither CLASS_NAME nor MESSAGE is selected).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: ''
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -189,8 +193,7 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: ''
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -210,7 +213,7 @@ log:
 }
 ```
 
-## 7. `singleMethod_messageAndStackTrace_messageShownInTraceNotAsReason` — ✅
+## 7. `singleMethod_messageAndStackTrace_messageShownInTraceAndException` — ✅
 
 **Setup:**
 
@@ -221,17 +224,19 @@ void call() {
 }
 ```
 
-**Expected:** No top-level `reason`. `stacktrace.message` is `boom-MSG`, and there is no nested cause: CAUSE is not selected.
+**Expected:** `exception.message` and `stacktrace.message` are both `boom-MSG` (there is no `exception.class`, CLASS_NAME is not selected), and there is no nested cause: CAUSE is not selected.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: ''
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageAndStackTrace.call",
+  "exception": {
+    "message": "boom-MSG"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom-MSG",
@@ -259,17 +264,19 @@ void call() {
 }
 ```
 
-**Expected:** No top-level `reason` (REASON is not selected). `stacktrace` has `exception`, `message` and `frames`, with the cause nested as `stacktrace.cause` (its own `exception`, `message` and `frames`).
+**Expected:** `exception` has only the `message`. `stacktrace` has `exception`, `message` and `frames`, with the cause nested as `stacktrace.cause` (its own `exception`, `message` and `frames`).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: ''
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageCauseAndStackTrace.call",
+  "exception": {
+    "message": "boom-MSG"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom-MSG",
@@ -289,7 +296,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_messageCauseAndStackTrace_causeNodeHasMessageAndOwnTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 506
+          "line": 511
         }
       ]
     }
@@ -314,8 +321,7 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: ''
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -337,7 +343,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_causeAndStackTrace_causeNodeHasClassNamesOnly",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 518
+          "line": 523
         }
       ]
     }
@@ -351,24 +357,25 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, CLASS_NAME, STACK_TRACE})
+@LoggableMethod(logException = {CLASS_NAME, STACK_TRACE})
 void call() {
     throw new IllegalStateException("boom-MSG", new IllegalArgumentException("inner-MSG"));
 }
 ```
 
-**Expected:** `reason` is the class name; `stacktrace` has the class and frames, with no `message` and no nested cause (CAUSE is not selected).
+**Expected:** `exception.class` is the class name; `stacktrace` has the class and frames, with no `message` and no nested cause (CAUSE is not selected).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'java.lang.IllegalStateException'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ClassNameAndStackTrace.call",
-  "reason": "java.lang.IllegalStateException",
+  "exception": {
+    "class": "java.lang.IllegalStateException"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "frames": [
@@ -384,29 +391,30 @@ log:
 }
 ```
 
-## 11. `cause_reasonAndCause_causeIsNestedInTheStackTraceWithItsOwnReason` — ✅
+## 11. `cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage` — ✅
 
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE, CAUSE, STACK_TRACE})
+@LoggableMethod(logException = {MESSAGE, CAUSE, STACK_TRACE})
 void call() {
     throw new IllegalStateException("boom", new IllegalArgumentException("inner"));
 }
 ```
 
-**Expected:** `reason` is `boom`. The cause is nested inside the stack trace (`stacktrace.cause`) with its `exception`, `message` (`inner`) and `frames`; there is no top-level `cause`.
+**Expected:** `exception.message` is `boom`. The cause is nested inside the stack trace (`stacktrace.cause`) with its `exception`, `message` (`inner`) and `frames`; there is no top-level `cause`.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ReasonCauseStackTrace.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -424,9 +432,9 @@ log:
       "frames": [
         {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
-          "method": "cause_reasonAndCause_causeIsNestedInTheStackTraceWithItsOwnReason",
+          "method": "cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 537
+          "line": 542
         }
       ]
     }
@@ -440,24 +448,25 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, CAUSE})
+@LoggableMethod(logException = {MESSAGE, CAUSE})
 void call() {
     throw new IllegalStateException("boom", new IllegalArgumentException("inner"));
 }
 ```
 
-**Expected:** CAUSE only adds to STACK_TRACE: without it nothing about the cause is logged. `reason` is just `boom`; there is no `stacktrace` and no `cause`, and `inner` appears nowhere.
+**Expected:** CAUSE only adds to STACK_TRACE: without it nothing about the cause is logged. `exception.message` is just `boom`; there is no `stacktrace` and no `cause`, and `inner` appears nowhere.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ReasonAndCause.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "responsetime": 0
 }
 ```
@@ -467,24 +476,25 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE, CAUSE, STACK_TRACE})
+@LoggableMethod(logException = {MESSAGE, CAUSE, STACK_TRACE})
 void call() {
     throw new IllegalStateException("outer", new IllegalArgumentException("middle", new IOException("inner")));
 }
 ```
 
-**Expected:** `reason` is outer; `stacktrace.cause.message` is middle; `stacktrace.cause.cause.message` is inner. Each cause is nested inside its parent's trace.
+**Expected:** `exception.message` is outer; `stacktrace.cause.message` is middle; `stacktrace.cause.cause.message` is inner. Each cause is nested inside its parent's trace.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'outer'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageAndCause.call",
-  "reason": "outer",
+  "exception": {
+    "message": "outer"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "outer",
@@ -504,7 +514,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_chainOfThreeExceptions_nestedOneInsideTheOther",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 556
+          "line": 563
         }
       ],
       "cause": {
@@ -515,7 +525,7 @@ log:
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_chainOfThreeExceptions_nestedOneInsideTheOther",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 556
+            "line": 563
           }
         ]
       }
@@ -525,12 +535,12 @@ log:
 }
 ```
 
-## 14. `cause_causeWithoutMessage_reasonIsClassName` — ✅
+## 14. `cause_causeWithoutMessage_exceptionHasNoMessage` — ✅
 
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE, CAUSE, STACK_TRACE})
+@LoggableMethod(logException = {MESSAGE, CAUSE, STACK_TRACE})
 void call() {
     throw new IllegalStateException("boom", new IllegalArgumentException());
 }
@@ -541,13 +551,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageAndCause.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -564,9 +575,9 @@ log:
       "frames": [
         {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
-          "method": "cause_causeWithoutMessage_reasonIsClassName",
+          "method": "cause_causeWithoutMessage_exceptionHasNoMessage",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 568
+          "line": 575
         }
       ]
     }
@@ -586,18 +597,20 @@ void call() {
 }
 ```
 
-**Expected:** `reason` is just `boom`; `stacktrace` has no `cause`.
+**Expected:** `exception.message` is just `boom`; `stacktrace` has no `cause`.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "DefaultDetail.call",
-  "reason": "boom",
+  "exception": {
+    "class": "java.lang.IllegalStateException",
+    "message": "boom"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -630,13 +643,15 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "DefaultDetail.call",
-  "reason": "boom",
+  "exception": {
+    "class": "java.lang.IllegalStateException",
+    "message": "boom"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -656,7 +671,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_defaultDetail_causeNodeHasItsOwnStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 583
+          "line": 591
         }
       ]
     }
@@ -681,8 +696,7 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: ''
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -704,7 +718,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 592
+          "line": 600
         }
       ],
       "cause": {
@@ -714,7 +728,7 @@ log:
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 592
+            "line": 600
           }
         ]
       }
@@ -729,7 +743,7 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE, CAUSE, STACK_TRACE})
+@LoggableMethod(logException = {MESSAGE, CAUSE, STACK_TRACE})
 void call() {
     throw new RuntimeException("level-0", new RuntimeException("level-1", /* levels 2-6 */ new RuntimeException("level-7")));
 }
@@ -740,13 +754,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'level-0'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ReasonCauseStackTrace.call",
-  "reason": "level-0",
+  "exception": {
+    "message": "level-0"
+  },
   "stacktrace": {
     "exception": "java.lang.RuntimeException",
     "message": "level-0",
@@ -766,7 +781,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_depthLimit_onlyFiveNestedLevels",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 606
+          "line": 614
         }
       ],
       "cause": {
@@ -777,7 +792,7 @@ log:
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_depthLimit_onlyFiveNestedLevels",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 606
+            "line": 614
           }
         ],
         "cause": {
@@ -788,7 +803,7 @@ log:
               "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
               "method": "cause_depthLimit_onlyFiveNestedLevels",
               "file": "ExceptionLoggingScenariosTest.java",
-              "line": 606
+              "line": 614
             }
           ],
           "cause": {
@@ -799,7 +814,7 @@ log:
                 "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
                 "method": "cause_depthLimit_onlyFiveNestedLevels",
                 "file": "ExceptionLoggingScenariosTest.java",
-                "line": 606
+                "line": 614
               }
             ],
             "cause": {
@@ -810,7 +825,7 @@ log:
                   "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
                   "method": "cause_depthLimit_onlyFiveNestedLevels",
                   "file": "ExceptionLoggingScenariosTest.java",
-                  "line": 606
+                  "line": 614
                 }
               ]
             }
@@ -836,20 +851,19 @@ void call() {
 }
 ```
 
-**Expected:** `exception` (the fields object) is only for the thrown `PaymentDeclinedException` (`class` + fields, card masked as `4111********1111`). The causes, nested in `stacktrace.cause`, have `exception` (just the class name), `message` and `frames` but no `@LoggableField` values. The raw card number, the account number and `failedAttempts` appear nowhere.
+**Expected:** `exception` is only for the thrown `PaymentDeclinedException` (`class`, `message` and the fields, card masked as `4111********1111`). The causes, nested in `stacktrace.cause`, have `exception` (just the class name), `message` and `frames` but no `@LoggableField` values. The raw card number, the account number and `failedAttempts` appear nowhere.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'Payment declined for order 1042'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "DefaultDetail.call",
-  "reason": "Payment declined for order 1042",
   "exception": {
     "class": "ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException",
+    "message": "Payment declined for order 1042",
     "orderId": "1042",
     "cardNumber": "4111********1111",
     "declineCode": "05"
@@ -873,7 +887,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "declinedBecauseLocked",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 625
+          "line": 633
         }
       ],
       "cause": {
@@ -884,7 +898,7 @@ log:
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "declinedBecauseLocked",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 625
+            "line": 633
           }
         ]
       }
@@ -899,7 +913,7 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, EXCEPTION, CAUSE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION, CAUSE})
 void call() {
     throw new PaymentDeclinedException("Payment declined for order 1042", "1042", "4111111111111111", "05",
         new AccountLockedException("Account locked after 5 failed attempts", "ACC-77889900", 5,
@@ -907,20 +921,18 @@ void call() {
 }
 ```
 
-**Expected:** `reason` and the masked `exception` node only. CAUSE has no effect without STACK_TRACE, so no cause (and no stack trace) is logged.
+**Expected:** `exception` with the `message` and the masked fields only. CAUSE has no effect without STACK_TRACE, so no cause (and no stack trace) is logged.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'Payment declined for order 1042'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ReasonExceptionCause.call",
-  "reason": "Payment declined for order 1042",
   "exception": {
-    "class": "ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException",
+    "message": "Payment declined for order 1042",
     "orderId": "1042",
     "cardNumber": "4111********1111",
     "declineCode": "05"
@@ -934,24 +946,25 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE, CAUSE, STACK_TRACE})
+@LoggableMethod(logException = {MESSAGE, CAUSE, STACK_TRACE})
 void call() {
     throw new IllegalStateException("boom", new IllegalArgumentException("inner"));
 }
 ```
 
-**Expected:** `reason` is `boom` (no `; Cause:` suffix); the cause is `stacktrace.cause` with `message` `inner` and its own frames.
+**Expected:** `exception.message` is `boom` (no `; Cause:` suffix); the cause is `stacktrace.cause` with `message` `inner` and its own frames.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageAndCause.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -971,7 +984,7 @@ log:
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_messageAndCause_causeIsNestedInTheStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 655
+          "line": 663
         }
       ]
     }
@@ -985,8 +998,8 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
-@OnException(type = IOException.class, detail = {REASON, CLASS_NAME})
+@LoggableMethod(logException = {MESSAGE})
+@OnException(type = IOException.class, detail = {CLASS_NAME})
 void call() {
     throw new IOException("disk-secret");
 }
@@ -997,13 +1010,14 @@ void call() {
 **Log output:**
 
 ```
-level:   WARN
-message: 'java.io.IOException'
+level: WARN
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionClassNameForIo.call",
-  "reason": "java.io.IOException",
+  "exception": {
+    "class": "java.io.IOException"
+  },
   "responsetime": 0
 }
 ```
@@ -1013,25 +1027,26 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
-@OnException(type = IOException.class, detail = {REASON, CLASS_NAME})
+@LoggableMethod(logException = {MESSAGE})
+@OnException(type = IOException.class, detail = {CLASS_NAME})
 void call() {
     throw new IllegalStateException("boom");
 }
 ```
 
-**Expected:** Falls back to `@LoggableMethod(logException = {REASON, MESSAGE})`: message `boom`.
+**Expected:** Falls back to `@LoggableMethod(logException = {MESSAGE})`: message `boom`.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionClassNameForIo.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "responsetime": 0
 }
 ```
@@ -1043,7 +1058,7 @@ log:
 ```java
 // ExceptionDetailStrategy bean (global rules)
 ExceptionDetailRules.builder()
-    .on(IllegalStateException.class, REASON, CLASS_NAME)
+    .on(IllegalStateException.class, CLASS_NAME)
     .build();
 
 @LoggableMethod
@@ -1057,13 +1072,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'java.lang.IllegalStateException'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "DefaultDetail.call",
-  "reason": "java.lang.IllegalStateException",
+  "exception": {
+    "class": "java.lang.IllegalStateException"
+  },
   "responsetime": 0
 }
 ```
@@ -1099,10 +1115,10 @@ void call() {
 ```java
 // ExceptionDetailStrategy bean (global rules)
 ExceptionDetailRules.builder()
-    .on(IOException.class, REASON, CLASS_NAME)
+    .on(IOException.class, CLASS_NAME)
     .build();
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void call() {
     throw new IllegalStateException("boom");
 }
@@ -1113,13 +1129,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageOnly.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "responsetime": 0
 }
 ```
@@ -1134,8 +1151,8 @@ ExceptionDetailRules.builder()
     .on(IOException.class)
     .build();
 
-@LoggableMethod(logException = {REASON, MESSAGE})
-@OnException(type = IOException.class, detail = {REASON, CLASS_NAME})
+@LoggableMethod(logException = {MESSAGE})
+@OnException(type = IOException.class, detail = {CLASS_NAME})
 void call() {
     throw new IOException("disk");
 }
@@ -1146,13 +1163,14 @@ void call() {
 **Log output:**
 
 ```
-level:   WARN
-message: 'java.io.IOException'
+level: WARN
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionClassNameForIo.call",
-  "reason": "java.io.IOException",
+  "exception": {
+    "class": "java.io.IOException"
+  },
   "responsetime": 0
 }
 ```
@@ -1183,7 +1201,7 @@ void call() {
 
 ```java
 @LoggableMethod
-@OnException(type = {IOException.class, IllegalStateException.class}, detail = {REASON, CLASS_NAME})
+@OnException(type = {IOException.class, IllegalStateException.class}, detail = {CLASS_NAME})
 void call() {
     throw new IllegalStateException("boom-MSG");
 }
@@ -1194,13 +1212,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'java.lang.IllegalStateException'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionTypeArray.call",
-  "reason": "java.lang.IllegalStateException",
+  "exception": {
+    "class": "java.lang.IllegalStateException"
+  },
   "responsetime": 0
 }
 ```
@@ -1211,24 +1230,25 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(detail = {REASON, MESSAGE})
+@OnException(detail = {MESSAGE})
 void call() {
     throw new IOException("disk full");
 }
 ```
 
-**Expected:** `type` defaults to `Throwable`, so the rule matches `IOException`: `reason` is `disk full`, overriding `logException = {}`.
+**Expected:** `type` defaults to `Throwable`, so the rule matches `IOException`: `exception.message` is `disk full`, overriding `logException = {}`.
 
 **Log output:**
 
 ```
-level:   WARN
-message: 'disk full'
+level: WARN
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionCatchAll.call",
-  "reason": "disk full",
+  "exception": {
+    "message": "disk full"
+  },
   "responsetime": 0
 }
 ```
@@ -1239,8 +1259,8 @@ log:
 
 ```java
 @LoggableMethod
-@OnException(type = RuntimeException.class, detail = {REASON, CLASS_NAME})
-@OnException(type = IllegalStateException.class, detail = {REASON, MESSAGE})
+@OnException(type = RuntimeException.class, detail = {CLASS_NAME})
+@OnException(type = IllegalStateException.class, detail = {MESSAGE})
 void call() {
     throw new IllegalStateException("boom-MSG");
 }
@@ -1251,13 +1271,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom-MSG'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionBroadRuleFirst.call",
-  "reason": "boom-MSG",
+  "exception": {
+    "message": "boom-MSG"
+  },
   "responsetime": 0
 }
 ```
@@ -1268,8 +1289,8 @@ log:
 
 ```java
 @LoggableMethod
-@OnException(type = IllegalStateException.class, detail = {REASON, MESSAGE})
-@OnException(type = RuntimeException.class, detail = {REASON, CLASS_NAME})
+@OnException(type = IllegalStateException.class, detail = {MESSAGE})
+@OnException(type = RuntimeException.class, detail = {CLASS_NAME})
 void call() {
     throw new IllegalStateException("boom-MSG");
 }
@@ -1280,13 +1301,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom-MSG'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionSpecificRuleFirst.call",
-  "reason": "boom-MSG",
+  "exception": {
+    "message": "boom-MSG"
+  },
   "responsetime": 0
 }
 ```
@@ -1297,8 +1319,8 @@ log:
 
 ```java
 @LoggableMethod
-@OnException(type = RuntimeException.class, detail = {REASON, CLASS_NAME})
-@OnException(type = IllegalStateException.class, detail = {REASON, MESSAGE})
+@OnException(type = RuntimeException.class, detail = {CLASS_NAME})
+@OnException(type = IllegalStateException.class, detail = {MESSAGE})
 void call() {
     throw new IllegalArgumentException("boom-MSG");
 }
@@ -1309,13 +1331,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'java.lang.IllegalArgumentException'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionBroadRuleFirst.call",
-  "reason": "java.lang.IllegalArgumentException",
+  "exception": {
+    "class": "java.lang.IllegalArgumentException"
+  },
   "responsetime": 0
 }
 ```
@@ -1326,26 +1349,27 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = Exception.class, detail = {REASON, MESSAGE, STACK_TRACE})
-@OnException(type = Throwable.class, detail = {REASON, CLASS_NAME})
-@OnException(type = RuntimeException.class, detail = {REASON, MESSAGE})
+@OnException(type = Exception.class, detail = {MESSAGE, STACK_TRACE})
+@OnException(type = Throwable.class, detail = {CLASS_NAME})
+@OnException(type = RuntimeException.class, detail = {MESSAGE})
 void call() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** Rules for `Exception`, `Throwable` and `RuntimeException`, written in that order: `PaymentException` extends `RuntimeException`, so the nearest superclass rule applies (`reason` is the message, no stack trace), not the `Exception` rule that is written first.
+**Expected:** Rules for `Exception`, `Throwable` and `RuntimeException`, written in that order: `PaymentException` extends `RuntimeException`, so the nearest superclass rule applies (`exception.message` only, no stack trace), not the `Exception` rule that is written first.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionNearestSuperclass.call",
-  "reason": "card declined",
+  "exception": {
+    "message": "card declined"
+  },
   "responsetime": 0
 }
 ```
@@ -1356,8 +1380,8 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = RuntimeException.class, detail = {REASON, CLASS_NAME})
-@OnException(type = PaymentException.class, detail = {REASON, MESSAGE})
+@OnException(type = RuntimeException.class, detail = {CLASS_NAME})
+@OnException(type = PaymentException.class, detail = {MESSAGE})
 void call() {
     throw new PaymentException("card declined");
 }
@@ -1368,13 +1392,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionExactClass.call",
-  "reason": "card declined",
+  "exception": {
+    "message": "card declined"
+  },
   "responsetime": 0
 }
 ```
@@ -1386,8 +1411,8 @@ log:
 ```java
 // ExceptionDetailStrategy bean (global rules)
 ExceptionDetailRules.builder()
-    .on(RuntimeException.class, REASON, CLASS_NAME)
-    .on(IllegalStateException.class, REASON, MESSAGE)
+    .on(RuntimeException.class, CLASS_NAME)
+    .on(IllegalStateException.class, MESSAGE)
     .build();
 
 @LoggableMethod
@@ -1401,13 +1426,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom-MSG'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "DefaultDetail.call",
-  "reason": "boom-MSG",
+  "exception": {
+    "message": "boom-MSG"
+  },
   "responsetime": 0
 }
 ```
@@ -1418,7 +1444,7 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = RuntimeException.class, detail = {REASON, MESSAGE})
+@OnException(type = RuntimeException.class, detail = {MESSAGE})
 void call() {
     throw new PaymentException("card declined");
 }
@@ -1429,41 +1455,43 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionSuperclassRule.call",
-  "reason": "card declined",
+  "exception": {
+    "message": "card declined"
+  },
   "responsetime": 0
 }
 ```
 
-## 38. `onException_fullDetail_reasonCauseNodeAndStackTraces` — ✅
+## 38. `onException_fullDetail_messageCauseNodeAndStackTraces` — ✅
 
 **Setup:**
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = IOException.class, detail = {REASON, MESSAGE, CAUSE, STACK_TRACE})
+@OnException(type = IOException.class, detail = {MESSAGE, CAUSE, STACK_TRACE})
 void call() {
     throw new IOException("disk full", new IllegalStateException("device lost"));
 }
 ```
 
-**Expected:** `reason`, a `stacktrace` with the `message` and `frames`, and the cause nested inside it with its own `message` and `frames`.
+**Expected:** `exception.message`, a `stacktrace` with the `message` and `frames`, and the cause nested inside it with its own `message` and `frames`.
 
 **Log output:**
 
 ```
-level:   WARN
-message: 'disk full'
+level: WARN
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionFullDetail.call",
-  "reason": "disk full",
+  "exception": {
+    "message": "disk full"
+  },
   "stacktrace": {
     "exception": "java.io.IOException",
     "message": "disk full",
@@ -1481,9 +1509,9 @@ log:
       "frames": [
         {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
-          "method": "onException_fullDetail_reasonCauseNodeAndStackTraces",
+          "method": "onException_fullDetail_messageCauseNodeAndStackTraces",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 801
+          "line": 806
         }
       ]
     }
@@ -1498,26 +1526,24 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = PaymentDeclinedException.class, detail = {REASON, EXCEPTION})
+@OnException(type = PaymentDeclinedException.class, detail = {MESSAGE, EXCEPTION})
 void call() {
     throw new PaymentDeclinedException("Payment declined for order 1042", "1042", "4111111111111111", "05", null);
 }
 ```
 
-**Expected:** `reason` and an `exception` node with the masked card `4111********1111`; no stack trace.
+**Expected:** `exception` with the `message` and the masked card `4111********1111`; no stack trace.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'Payment declined for order 1042'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionLoggableClass.call",
-  "reason": "Payment declined for order 1042",
   "exception": {
-    "class": "ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException",
+    "message": "Payment declined for order 1042",
     "orderId": "1042",
     "cardNumber": "4111********1111",
     "declineCode": "05"
@@ -1532,8 +1558,8 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = IOException.class, detail = {REASON, CLASS_NAME})
-@OnException(type = PaymentException.class, detail = {REASON, MESSAGE, STACK_TRACE})
+@OnException(type = IOException.class, detail = {CLASS_NAME})
+@OnException(type = PaymentException.class, detail = {MESSAGE, STACK_TRACE})
 void call() {
     throw new IOException("disk-MSG");
 }
@@ -1544,13 +1570,14 @@ void call() {
 **Log output:**
 
 ```
-level:   WARN
-message: 'java.io.IOException'
+level: WARN
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionPerType.call",
-  "reason": "java.io.IOException",
+  "exception": {
+    "class": "java.io.IOException"
+  },
   "responsetime": 0
 }
 ```
@@ -1561,25 +1588,26 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = IOException.class, detail = {REASON, CLASS_NAME})
-@OnException(type = PaymentException.class, detail = {REASON, MESSAGE, STACK_TRACE})
+@OnException(type = IOException.class, detail = {CLASS_NAME})
+@OnException(type = PaymentException.class, detail = {MESSAGE, STACK_TRACE})
 void call() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** The `PaymentException` rule applies: `reason` and a `stacktrace` with the message.
+**Expected:** The `PaymentException` rule applies: `exception.message` and a `stacktrace` with the message.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionPerType.call",
-  "reason": "card declined",
+  "exception": {
+    "message": "card declined"
+  },
   "stacktrace": {
     "exception": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException",
     "message": "card declined",
@@ -1602,7 +1630,7 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = IllegalStateException.class, detail = {REASON, MESSAGE})
+@OnException(type = IllegalStateException.class, detail = {MESSAGE})
 void call() {
     throw new IllegalStateException("boom");
 }
@@ -1613,13 +1641,14 @@ void call() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionOverEmptyLogException.call",
-  "reason": "boom",
+  "exception": {
+    "message": "boom"
+  },
   "responsetime": 0
 }
 ```
@@ -1630,7 +1659,7 @@ log:
 
 ```java
 @LoggableMethod(logException = {})
-@OnException(type = IllegalStateException.class, detail = {REASON, MESSAGE})
+@OnException(type = IllegalStateException.class, detail = {MESSAGE})
 void call() {
     throw new IOException("disk");
 }
@@ -1650,24 +1679,26 @@ void call() {
 
 ```java
 @LoggableMethod
-@OnException(type = IllegalStateException.class, detail = {REASON, CLASS_NAME, MESSAGE})
+@OnException(type = IllegalStateException.class, detail = {CLASS_NAME, MESSAGE})
 void call() {
     throw new IllegalStateException("boom");
 }
 ```
 
-**Expected:** `reason` is `java.lang.IllegalStateException: boom`.
+**Expected:** `exception` has both the `class` (`java.lang.IllegalStateException`) and the `message` (`boom`), as separate fields.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'java.lang.IllegalStateException: boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "OnExceptionClassNameAndMessage.call",
-  "reason": "java.lang.IllegalStateException: boom",
+  "exception": {
+    "class": "java.lang.IllegalStateException",
+    "message": "boom"
+  },
   "responsetime": 0
 }
 ```
@@ -1683,19 +1714,18 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void child() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** The parent opts in (its rule matches) but its detail is empty, so it logs nothing for the exception; only the child shows it (one `reason`).
+**Expected:** The parent opts in (its rule matches) but its detail is empty, so it logs nothing for the exception; only the child shows it (one `exception` node).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -1703,7 +1733,9 @@ log:
   "called": [
     {
       "method": "MessageOnly.call",
-      "reason": "card declined",
+      "exception": {
+        "message": "card declined"
+      },
       "responsetime": 0
     }
   ],
@@ -1717,24 +1749,23 @@ log:
 
 ```java
 @LoggableMethod
-@OnException(type = PaymentException.class, detail = {REASON, CLASS_NAME})
+@OnException(type = PaymentException.class, detail = {CLASS_NAME})
 void parent() {
     child();
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void child() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** Each item uses its own detail: the parent's `reason` is the class name, the child's is the message.
+**Expected:** Each item uses its own detail: the parent's `exception` has the class name only, the child's has the message.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -1742,11 +1773,15 @@ log:
   "called": [
     {
       "method": "MessageOnly.call",
-      "reason": "card declined",
+      "exception": {
+        "message": "card declined"
+      },
       "responsetime": 0
     }
   ],
-  "reason": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException",
+  "exception": {
+    "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException"
+  },
   "responsetime": 0
 }
 ```
@@ -1757,12 +1792,12 @@ log:
 
 ```java
 @LoggableMethod
-@OnException(type = IOException.class, detail = {REASON, MESSAGE})
+@OnException(type = IOException.class, detail = {MESSAGE})
 void parent() {
     child();
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void child() {
     throw new PaymentException("card declined");
 }
@@ -1773,8 +1808,7 @@ void child() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -1782,7 +1816,9 @@ log:
   "called": [
     {
       "method": "MessageOnly.call",
-      "reason": "card declined",
+      "exception": {
+        "message": "card declined"
+      },
       "responsetime": 0
     }
   ],
@@ -1800,19 +1836,18 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void child() {
     throw new IllegalStateException("boom");
 }
 ```
 
-**Expected:** One entry; the exception appears once, under the child (`called`). The parent has no `reason`.
+**Expected:** One entry; the exception appears once, under the child (`called`). The parent has no `exception` node.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -1820,7 +1855,9 @@ log:
   "called": [
     {
       "method": "MessageOnly.call",
-      "reason": "boom",
+      "exception": {
+        "message": "boom"
+      },
       "responsetime": 0
     }
   ],
@@ -1834,24 +1871,23 @@ log:
 
 ```java
 @LoggableMethod
-@OnException(type = PaymentException.class, detail = {REASON, MESSAGE})
+@OnException(type = PaymentException.class, detail = {MESSAGE})
 void parent() {
     child();
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void child() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** The exception is recorded on the child and on the parent (two `reason`s), but the log message holds it once: `card declined`.
+**Expected:** The exception is recorded on the child and on the parent (two `exception` nodes).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -1859,11 +1895,15 @@ log:
   "called": [
     {
       "method": "MessageOnly.call",
-      "reason": "card declined",
+      "exception": {
+        "message": "card declined"
+      },
       "responsetime": 0
     }
   ],
-  "reason": "card declined",
+  "exception": {
+    "message": "card declined"
+  },
   "responsetime": 0
 }
 ```
@@ -1873,7 +1913,7 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void parent() {
     try {
         child();
@@ -1882,19 +1922,18 @@ void parent() {
     }
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void child() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** Wrapper is a different instance, so the parent logs it as well as the child (two `reason`s).
+**Expected:** Wrapper is a different instance, so the parent logs it as well as the child (two `exception` nodes).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined; order failed'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -1902,11 +1941,15 @@ log:
   "called": [
     {
       "method": "MessageOnly.call",
-      "reason": "card declined",
+      "exception": {
+        "message": "card declined"
+      },
       "responsetime": 0
     }
   ],
-  "reason": "order failed",
+  "exception": {
+    "message": "order failed"
+  },
   "responsetime": 0
 }
 ```
@@ -1916,7 +1959,7 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void parent() {
     try {
         child();
@@ -1925,19 +1968,18 @@ void parent() {
     }
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE, CAUSE, STACK_TRACE})
+@LoggableMethod(logException = {MESSAGE, CAUSE, STACK_TRACE})
 void child() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** Child exception is still logged under the child (`called`), and the parent logs its own exception. Two `reason`s; message `card declined; order failed` (child first).
+**Expected:** Child exception is still logged under the child (`called`), and the parent logs its own exception. Two `exception` nodes: the child's `card declined` and the parent's `order failed`.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'card declined; order failed'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -1945,7 +1987,9 @@ log:
   "called": [
     {
       "method": "MessageAndCause.call",
-      "reason": "card declined",
+      "exception": {
+        "message": "card declined"
+      },
       "stacktrace": {
         "exception": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException",
         "message": "card declined",
@@ -1961,7 +2005,9 @@ log:
       "responsetime": 0
     }
   ],
-  "reason": "order failed",
+  "exception": {
+    "message": "order failed"
+  },
   "responsetime": 0
 }
 ```
@@ -1971,7 +2017,7 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void parent() {
     try {
         child();
@@ -1991,8 +2037,7 @@ void child() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'order failed'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -2003,7 +2048,9 @@ log:
       "responsetime": 0
     }
   ],
-  "reason": "order failed",
+  "exception": {
+    "message": "order failed"
+  },
   "responsetime": 0
 }
 ```
@@ -2023,7 +2070,7 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void child() {
     throw new IllegalStateException("boom");
 }
@@ -2034,8 +2081,7 @@ void child() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -2046,7 +2092,9 @@ log:
       "called": [
         {
           "method": "MessageOnly.call",
-          "reason": "boom",
+          "exception": {
+            "message": "boom"
+          },
           "responsetime": 0
         }
       ],
@@ -2086,7 +2134,7 @@ void child() {
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void parent() {
     try {
         child();
@@ -2101,13 +2149,12 @@ void child() {
 }
 ```
 
-**Expected:** The parent logs the wrapper (message `outer failed`).
+**Expected:** The parent logs the wrapper (`exception.message` `outer failed`).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'outer failed'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -2118,7 +2165,9 @@ log:
       "responsetime": 0
     }
   ],
-  "reason": "outer failed",
+  "exception": {
+    "message": "outer failed"
+  },
   "responsetime": 0
 }
 ```
@@ -2130,7 +2179,7 @@ log:
 ```java
 // ExceptionDetailStrategy bean (global rules)
 ExceptionDetailRules.builder()
-    .on(IllegalStateException.class, REASON, MESSAGE)
+    .on(IllegalStateException.class, MESSAGE)
     .build();
 
 @LoggableMethod
@@ -2149,8 +2198,7 @@ void child() {
 **Log output:**
 
 ```
-level:   ERROR
-message: 'boom'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
@@ -2158,7 +2206,9 @@ log:
   "called": [
     {
       "method": "DefaultDetail.call",
-      "reason": "boom",
+      "exception": {
+        "message": "boom"
+      },
       "responsetime": 0
     }
   ],
@@ -2166,7 +2216,7 @@ log:
 }
 ```
 
-## 57. `loggableClassException_default_reasonTextAndExceptionFieldsLoggedSeparately` — ✅
+## 57. `loggableClassException_default_classMessageAndExceptionFieldsLoggedTogether` — ✅
 
 **Setup:**
 
@@ -2177,20 +2227,19 @@ void call() {
 }
 ```
 
-**Expected:** Two separate keys: `reason` is the text (`secret failure`) and `exception` is an object with a `class` field (the exception class name) plus the structured fields (`code: X-42`).
+**Expected:** One `exception` object: the `class` (the exception class name), the `message` (`secret failure`) and the structured fields (`code: X-42`).
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'secret failure'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "DefaultDetail.call",
-  "reason": "secret failure",
   "exception": {
     "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException",
+    "message": "secret failure",
     "code": "X-42"
   },
   "stacktrace": {
@@ -2209,7 +2258,7 @@ log:
 }
 ```
 
-## 58. `loggableClassException_exceptionOnly_fieldsWithoutReasonText` — ✅
+## 58. `loggableClassException_exceptionOnly_fieldsWithoutClassOrMessage` — ✅
 
 **Setup:**
 
@@ -2220,48 +2269,47 @@ void call() {
 }
 ```
 
-**Expected:** Only the `exception` key (with `X-42`); no `reason` text and no stack trace.
+**Expected:** `exception` has only the fields (`code: X-42`): no `class`, no `message` and no stack trace.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: ''
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ExceptionFieldsOnly.call",
   "exception": {
-    "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException",
     "code": "X-42"
   },
   "responsetime": 0
 }
 ```
 
-## 59. `loggableClassException_reasonOnly_textWithoutFields` — ✅
+## 59. `loggableClassException_messageOnly_messageWithoutFields` — ✅
 
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, MESSAGE})
+@LoggableMethod(logException = {MESSAGE})
 void call() {
     throw new SecretException("X-42");
 }
 ```
 
-**Expected:** Only the `reason` text; no `exception` key and `X-42` appears nowhere.
+**Expected:** `exception` has only the `message`; `X-42` appears nowhere.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'secret failure'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "MessageOnly.call",
-  "reason": "secret failure",
+  "exception": {
+    "message": "secret failure"
+  },
   "responsetime": 0
 }
 ```
@@ -2271,28 +2319,29 @@ log:
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {REASON, CLASS_NAME})
+@LoggableMethod(logException = {CLASS_NAME})
 void call() {
     throw new SecretException("X-42");
 }
 ```
 
-**Expected:** `reason` is the class name; no `exception` key; `X-42` appears nowhere.
+**Expected:** `exception` has only the `class`; no message and no fields, and `X-42` appears nowhere.
 
 **Log output:**
 
 ```
-level:   ERROR
-message: 'ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException'
+level: ERROR
 log:
 {
   "ts": "2018-06-14T18:13:20Z",
   "method": "ClassNameOnly.call",
-  "reason": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException",
+  "exception": {
+    "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException"
+  },
   "responsetime": 0
 }
 ```
 
 ---
 
-Other unit tests for the same functionality (assert on mocks or contexts, no log output): `DiagnosticContextExceptionDedupeTest` (20 tests, all pass), `AspectExceptionDedupeTest` (5 tests, all pass), `ExceptionDetailResolverTest` (16 tests, all pass), `ExceptionDetailStrategyTest` (11 tests, all pass), `DiagnosticContextLoggerExceptionDetailTest` (8 tests, all pass), `DiagnosticContextItemExceptionDetailTest` (26 tests, all pass).
+Other unit tests for the same functionality (assert on mocks or contexts, no log output): `DiagnosticContextExceptionDedupeTest` (20 tests, all pass), `AspectExceptionDedupeTest` (5 tests, all pass), `ExceptionDetailResolverTest` (13 tests, all pass), `ExceptionDetailStrategyTest` (11 tests, all pass), `DiagnosticContextLoggerExceptionDetailTest` (8 tests, all pass), `DiagnosticContextItemExceptionDetailTest` (26 tests, all pass).

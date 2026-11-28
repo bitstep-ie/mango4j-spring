@@ -10,7 +10,6 @@ import ie.bitstep.mango.logging.LogUtils;
 import ie.bitstep.mango.logging.annotations.ExceptionDetail;
 import ie.bitstep.mango.logging.annotations.LoggableClass;
 import ie.bitstep.mango.spring.logging.config.DiagnosticLifecycleLogger;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,9 +32,9 @@ public class DiagnosticContextItem implements ToLoggable {
 	public static final String KEY_CALLED = "called";
 	public static final String KEY_RESPONSE = "response";
 	public static final String KEY_RESPONSE_STATUS = "responsestatus";
-	public static final String KEY_REASON = "reason";
 	public static final String KEY_EXCEPTION = "exception";
 	public static final String KEY_EXCEPTION_CLASS = "class";
+	public static final String KEY_EXCEPTION_MESSAGE = "message";
 
 	/** Maximum number of nested {@code cause} levels logged inside {@code stacktrace}. */
 	public static final int MAX_CAUSE_DEPTH = 5;
@@ -242,21 +241,18 @@ public class DiagnosticContextItem implements ToLoggable {
 	}
 
 	/**
-	 * What to log about the thrown exception: {@code reason}, {@code exception} and {@code stacktrace}.
-	 * The stack trace is an object ({@code reason} = class, {@code message} with MESSAGE, {@code frames}) and, with
-	 * CAUSE, a nested {@code cause} of the same shape, at most {@link #MAX_CAUSE_DEPTH} levels deep. CAUSE has no
-	 * effect without STACK_TRACE.
+	 * What to log about the thrown exception: {@code exception} and {@code stacktrace}.
+	 * {@code exception} holds the {@code class} (CLASS_NAME), the {@code message} (MESSAGE) and the loggable fields of
+	 * a {@code @LoggableClass} exception (EXCEPTION). The stack trace is an object ({@code exception} = class,
+	 * {@code message} with MESSAGE, {@code frames}) and, with CAUSE, a nested {@code cause} of the same shape, at most
+	 * {@link #MAX_CAUSE_DEPTH} levels deep. CAUSE has no effect without STACK_TRACE.
 	 */
 	private static Map<String, Object> throwableNode(Throwable t, Set<ExceptionDetail> details) {
 		Map<String, Object> node = new LinkedHashMap<>();
 
-		String reason = ExceptionDetailResolver.describe(t, details);
-		if (!StringUtils.isEmpty(reason)) {
-			node.put(KEY_REASON, reason);
-		}
-
-		if (details.contains(ExceptionDetail.EXCEPTION) && t.getClass().getAnnotation(LoggableClass.class) != null) {
-			node.put(KEY_EXCEPTION, exceptionFields(t));
+		Map<String, Object> exception = exceptionNode(t, details);
+		if (!exception.isEmpty()) {
+			node.put(KEY_EXCEPTION, exception);
 		}
 
 		if (details.contains(ExceptionDetail.STACK_TRACE)) {
@@ -268,16 +264,29 @@ public class DiagnosticContextItem implements ToLoggable {
 	}
 
 	/**
-	 * {@code {"class": "<fqcn>", <loggable fields...>}}. The class name is always present
-	 * and cannot be overridden by a loggable field that happens to be called "class".
+	 * {@code {"class": "<fqcn>", "message": "...", <loggable fields...>}}: the class with CLASS_NAME, the message with
+	 * MESSAGE (when the exception has one) and the fields with EXCEPTION. A loggable field that happens to be called
+	 * "class" or "message" does not override them.
 	 */
-	private static Map<String, Object> exceptionFields(Throwable t) {
+	private static Map<String, Object> exceptionNode(Throwable t, Set<ExceptionDetail> details) {
 		Map<String, Object> exception = new LinkedHashMap<>();
-		exception.put(KEY_EXCEPTION_CLASS, t.getClass().getName());
 
-		Object fields = LoggerMapper.toLoggable(t);
-		if (fields instanceof Map<?, ?> map) {
-			map.forEach((k, v) -> exception.putIfAbsent(String.valueOf(k), v));
+		if (details.contains(ExceptionDetail.CLASS_NAME)) {
+			exception.put(KEY_EXCEPTION_CLASS, t.getClass().getName());
+		}
+
+		if (details.contains(ExceptionDetail.MESSAGE)) {
+			String message = ExceptionDetailResolver.message(t);
+			if (message != null) {
+				exception.put(KEY_EXCEPTION_MESSAGE, message);
+			}
+		}
+
+		if (details.contains(ExceptionDetail.EXCEPTION) && t.getClass().getAnnotation(LoggableClass.class) != null) {
+			Object fields = LoggerMapper.toLoggable(t);
+			if (fields instanceof Map<?, ?> map) {
+				map.forEach((k, v) -> exception.putIfAbsent(String.valueOf(k), v));
+			}
 		}
 		return exception;
 	}

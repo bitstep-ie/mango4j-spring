@@ -632,7 +632,7 @@ class DummyAspectDelegateTest {
 				"\"correlationid\":\"TID55\"," +
 				"\"method\":\"TestController.perform\"," +
 				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
-				"\"reason\":\"failed5\"," +
+				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
 				"\"responsetime\":");
 	}
@@ -672,7 +672,7 @@ class DummyAspectDelegateTest {
 				"\"correlationid\":\"TID55\"," +
 				"\"method\":\"TestController.perform\"," +
 				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
-				"\"reason\":\"failed5\"," +
+				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
 				"\"response\":{\"lname\":\"resp9\"}," +
 				"\"responsetime\":");

@@ -22,7 +22,7 @@ public @interface LoggableMethod {
 	 * What to log about an exception thrown by this method, unless a matching {@link OnException} says otherwise.
 	 * An empty array logs nothing about the exception.
 	 */
-	ExceptionDetail[] logException() default {ExceptionDetail.REASON, ExceptionDetail.MESSAGE, ExceptionDetail.CAUSE,
+	ExceptionDetail[] logException() default {ExceptionDetail.CLASS_NAME, ExceptionDetail.MESSAGE, ExceptionDetail.CAUSE,
 		ExceptionDetail.EXCEPTION, ExceptionDetail.STACK_TRACE};
 
 	boolean forceErrorOnException() default false;

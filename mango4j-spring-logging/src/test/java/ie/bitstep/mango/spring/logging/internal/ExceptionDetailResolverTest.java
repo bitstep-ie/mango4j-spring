@@ -13,7 +13,6 @@ import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CAUSE;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CLASS_NAME;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.EXCEPTION;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.MESSAGE;
-import static ie.bitstep.mango.logging.annotations.ExceptionDetail.REASON;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.STACK_TRACE;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,7 +31,7 @@ class ExceptionDetailResolverTest {
 		public void none() {
 		}
 
-		@LoggableMethod(logException = {REASON, CLASS_NAME})
+		@LoggableMethod(logException = {CLASS_NAME})
 		public void classOnly() {
 		}
 
@@ -69,13 +68,13 @@ class ExceptionDetailResolverTest {
 
 	@Test
 	void resolve_notAnnotatedOrNullMethodInfo_usesDefault() throws Exception {
-		assertThat(ExceptionDetailResolver.resolve(mi("notAnnotated"), ex)).containsExactlyInAnyOrder(REASON, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE);
-		assertThat(ExceptionDetailResolver.resolve(null, ex)).containsExactlyInAnyOrder(REASON, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE);
+		assertThat(ExceptionDetailResolver.resolve(mi("notAnnotated"), ex)).containsExactlyInAnyOrder(CLASS_NAME, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE);
+		assertThat(ExceptionDetailResolver.resolve(null, ex)).containsExactlyInAnyOrder(CLASS_NAME, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE);
 	}
 
 	@Test
 	void resolve_loggableMethodDefault() throws Exception {
-		assertThat(ExceptionDetailResolver.resolve(mi("defaults"), ex)).containsExactlyInAnyOrder(REASON, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE);
+		assertThat(ExceptionDetailResolver.resolve(mi("defaults"), ex)).containsExactlyInAnyOrder(CLASS_NAME, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE);
 	}
 
 	@Test
@@ -85,7 +84,7 @@ class ExceptionDetailResolverTest {
 
 	@Test
 	void resolve_logExceptionArray() throws Exception {
-		assertThat(ExceptionDetailResolver.resolve(mi("classOnly"), ex)).containsExactlyInAnyOrder(REASON, CLASS_NAME);
+		assertThat(ExceptionDetailResolver.resolve(mi("classOnly"), ex)).containsExactlyInAnyOrder(CLASS_NAME);
 	}
 
 	@Test
@@ -117,62 +116,38 @@ class ExceptionDetailResolverTest {
 	}
 
 	@Test
-	void describe_variants() {
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of())).isEmpty();
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(STACK_TRACE, EXCEPTION))).isEmpty();
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(REASON, CLASS_NAME))).isEqualTo("java.lang.RuntimeException");
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(REASON, MESSAGE))).isEqualTo("outer");
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(REASON, MESSAGE, CAUSE))).isEqualTo("outer");
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(REASON, CAUSE))).isEqualTo("outer");
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(REASON, CLASS_NAME, MESSAGE))).isEqualTo("java.lang.RuntimeException: outer");
+	void message_isTheExceptionsOwnMessage() {
+		assertThat(ExceptionDetailResolver.message(ex)).isEqualTo("outer");
 	}
 
 	@Test
-	void describe_cause_causesAreNotPartOfTheText() {
+	void message_causesAreNotPartOfTheText() {
 		RuntimeException chain = new RuntimeException("outer",
 			new IllegalStateException("middle", new IllegalArgumentException("inner")));
 
-		assertThat(ExceptionDetailResolver.describe(chain, Set.of(REASON, MESSAGE, CAUSE))).isEqualTo("outer");
-		assertThat(ExceptionDetailResolver.describe(chain, Set.of(REASON, MESSAGE))).isEqualTo("outer");
+		assertThat(ExceptionDetailResolver.message(chain)).isEqualTo("outer");
 	}
 
 	@Test
-	void describe_wrapperWhoseMessageIsOnlyTheCause_showsClassNameNotTheCauseText() {
+	void message_wrapperWhoseMessageIsOnlyTheCause_hasNone() {
 		RuntimeException wrapper = new RuntimeException(new IllegalStateException("inner-MSG"));
 		assertThat(wrapper.getMessage()).contains("inner-MSG");    // the JDK derives it from the cause
 
-		assertThat(ExceptionDetailResolver.describe(wrapper, Set.of(REASON, MESSAGE))).isEqualTo("java.lang.RuntimeException");
+		assertThat(ExceptionDetailResolver.message(wrapper)).isNull();
 	}
 
 	@Test
-	void describe_cause_selectedButThereIsNoCause_noSuffix() {
-		assertThat(ExceptionDetailResolver.describe(new RuntimeException("outer"), Set.of(REASON, MESSAGE, CAUSE)))
-			.isEqualTo("outer");
-	}
-
-	@Test
-	void describe_cause_withClassNameButNoMessage_classNameOnly() {
-		RuntimeException ex = new RuntimeException("outer", new IllegalArgumentException("inner"));
-
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(REASON, CLASS_NAME, CAUSE))).isEqualTo("java.lang.RuntimeException");
-	}
-
-	@Test
-	void describe_withoutReason_isEmptyWhateverElseIsSelected() {
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(CLASS_NAME, MESSAGE, CAUSE))).isEmpty();
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(MESSAGE))).isEmpty();
-	}
-
-	@Test
-	void describe_reasonAlone_usesTheMessage() {
-		assertThat(ExceptionDetailResolver.describe(ex, Set.of(REASON))).isEqualTo("outer");
+	void message_noMessage_isNull() {
+		assertThat(ExceptionDetailResolver.message(new RuntimeException())).isNull();
+		assertThat(ExceptionDetailResolver.message(new RuntimeException(""))).isNull();
 	}
 
 	@Test
 	void item_toLoggable_honoursDetail() throws Exception {
-		assertThat(loggableFor("none", ex)).doesNotContainKeys("reason", "stacktrace", "exception");
-		assertThat(loggableFor("classOnly", ex)).containsEntry("reason", "java.lang.RuntimeException").doesNotContainKey("stacktrace");
-		assertThat(loggableFor("defaults", ex)).containsEntry("reason", "outer").containsKey("stacktrace");
+		assertThat(loggableFor("none", ex)).doesNotContainKeys("stacktrace", "exception");
+		assertThat(loggableFor("classOnly", ex)).containsEntry("exception", Map.of("class", "java.lang.RuntimeException"))
+			.doesNotContainKey("stacktrace");
+		assertThat(loggableFor("defaults", ex)).containsKeys("exception", "stacktrace");
 	}
 
 	private Map<String, Object> loggableFor(String method, Throwable t) throws Exception {

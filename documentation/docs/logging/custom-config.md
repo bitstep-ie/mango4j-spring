@@ -52,7 +52,7 @@ public class MangoLoggingConfig {
 
 ## ExceptionDetailStrategy
 
-What is logged about an exception (the reason, the stack trace, the cause chain, and so on) can be set for the
+What is logged about an exception (the class, the message, the stack trace, the cause chain, and so on) can be set for the
 whole application with an `ExceptionDetailStrategy` bean. There is none by default, so each method's
 `logException` applies.
 
@@ -64,7 +64,7 @@ public class MangoLoggingConfig {
 	public ExceptionDetailStrategy exceptionDetailStrategy() {
 		return ExceptionDetailRules.builder()
 			.on(NotFoundException.class)                          // log nothing
-			.on(ValidationException.class, REASON, CLASS_NAME)
+			.on(ValidationException.class, CLASS_NAME)
 			.build();
 	}
 
