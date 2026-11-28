@@ -56,7 +56,11 @@ D = {
  'onException_nearestSuperclassRuleWins_amongSeveralRegardlessOfOrder': ('', 'Rules for `Exception`, `Throwable` and `RuntimeException`, written in that order: `PaymentException` extends `RuntimeException`, so the nearest superclass rule applies (the log message is `card declined`, no stack trace), not the `Exception` rule that is written first.'),
  'onException_exactClassRuleBeatsAnyRuleForASuperclass': ('', 'A rule for the exact class `PaymentException` beats the rule for `RuntimeException`: the message `card declined` is logged, not the class name.'),
  'precedence_globalRules_mostSpecificTypeWins_whateverOrder': ('', 'Global rules also use the most specific match: `IllegalStateException` is declared after `RuntimeException`, but it wins, so the message `boom-MSG` is logged.'),
+ 'precedence_globalRuleWithSeveralTypes_appliesToEachListedTypeAndItsSubclasses': ('Global rule `.on(List.of(IOException.class, ValidationException.class), CLASS_NAME)`; the method is a plain `@LoggableMethod` (default detail). Throws `RequiredFieldException`, a subclass of `ValidationException`.', 'The hierarchy: `FieldValidationException` and `SchemaValidationException` extend `ValidationException`, and `RequiredFieldException` extends `FieldValidationException`. The one rule covers every listed type and their subclasses: `exception.class` only, no message and no stack trace.'),
  'onException_ruleForASuperclass_matchesSubclasses': ('', '`PaymentException` is a subclass of `RuntimeException`, so the rule matches: message `card declined`.'),
+ 'onException_baseRuleWithEmptyDetail_subclassWithoutARuleLogsNothing': ('`@OnException(type = ValidationException.class, detail = {})`, and a second rule `@OnException(type = FieldValidationException.class, detail = {CLASS_NAME})`. Throws `SchemaValidationException` (a `ValidationException` with no rule of its own).', 'The hierarchy: `FieldValidationException` and `SchemaValidationException` extend `ValidationException`, and `RequiredFieldException` extends `FieldValidationException`. Nothing logged. The empty rule for the base type covers its subclasses, so a subclass with no rule of its own logs nothing too.'),
+ 'onException_subclassWithItsOwnRule_isLoggedByThatRuleAndNotTheEmptyBaseRule': ('Same rules, but throws `FieldValidationException`, which has a rule of its own.', 'Logged by its own rule, not the empty base rule: `exception.class` only. The message `Field \'email\' is invalid` is not logged anywhere.'),
+ 'onException_subclassOfASubclassWithARule_usesTheNearestRule': ('Same rules, but throws `RequiredFieldException`, a subclass of `FieldValidationException` that has no rule of its own.', 'The nearest rule up its hierarchy is the `FieldValidationException` one, so it is logged with `exception.class` (its own class) only, and not silenced by the base rule.'),
  'onException_fullDetail_messageCauseNodeAndStackTraces': ('', '`stacktrace.message` `disk full`, and the cause nested inside it with its own `message` and `frames`; no `exception` node.'),
  'onException_exceptionDetail_logsMaskedLoggableClassFields': ('', '`exception` with the `message` and the masked card `4111********1111`; no stack trace.'),
  'onException_differentRulesPerType_ioExceptionGetsClassNameOnly': ('', 'The `IOException` rule applies: class name only.'),
@@ -154,7 +158,7 @@ def setup_snippet(test_name):
     if m:
         out.append('// ExceptionDetailStrategy bean (global rules)')
         out.append('ExceptionDetailRules.builder()')
-        for on in _re.findall(r'\.on\(([^)]*)\)', m.group(1)):
+        for on in _re.findall(r'\.on\(((?:[^()]|\([^()]*\))*)\)', m.group(1)):
             out.append(f'    .on({on.strip()})')
         out.append('    .build();')
         out.append('')

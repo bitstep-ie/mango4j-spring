@@ -78,6 +78,34 @@ class ExceptionLoggingScenariosTest {
 		}
 	}
 
+	/** a base type for the rule hierarchy scenarios */
+	static class ValidationException extends RuntimeException {
+		ValidationException(String message) {
+			super(message);
+		}
+	}
+
+	/** has a rule of its own in {@link OnExceptionValidationHierarchy} */
+	static class FieldValidationException extends ValidationException {
+		FieldValidationException(String message) {
+			super(message);
+		}
+	}
+
+	/** extends the class that has a rule, and has none itself */
+	static class RequiredFieldException extends FieldValidationException {
+		RequiredFieldException(String message) {
+			super(message);
+		}
+	}
+
+	/** has no rule of its own, and is not below the class that has one */
+	static class SchemaValidationException extends ValidationException {
+		SchemaValidationException(String message) {
+			super(message);
+		}
+	}
+
 	public static class DefaultDetail {
 		@LoggableMethod
 		public void call() {
@@ -289,6 +317,14 @@ class ExceptionLoggingScenariosTest {
 	public static class OnExceptionClassNameForIo {
 		@LoggableMethod(logException = {MESSAGE})
 		@OnException(type = IOException.class, detail = {CLASS_NAME})
+		public void call() {
+		}
+	}
+
+	public static class OnExceptionValidationHierarchy {
+		@LoggableMethod
+		@OnException(type = ValidationException.class, detail = {})
+		@OnException(type = FieldValidationException.class, detail = {CLASS_NAME})
 		public void call() {
 		}
 	}
@@ -886,10 +922,48 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
+	void precedence_globalRuleWithSeveralTypes_appliesToEachListedTypeAndItsSubclasses() throws Throwable {
+		ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder()
+			.on(List.of(IOException.class, ValidationException.class), CLASS_NAME)
+			.build());
+
+		run(new RequiredFieldException("Field 'email' is required"), Hop.of(new DefaultDetail()));
+
+		assertThat(logged.get(0).message()).isEmpty();
+		assertThat(exceptionOf(logMap())).containsExactly(Map.entry("class", RequiredFieldException.class.getName()));
+		assertThat(only()).doesNotContain("email").doesNotContain("\"stacktrace\"");
+	}
+
+	@Test
 	void onException_ruleForASuperclass_matchesSubclasses() throws Throwable {
 		run(new PaymentException("card declined"), Hop.of(new OnExceptionSuperclassRule()));
 
 		assertThat(logged.get(0).message()).isEqualTo("card declined");
+	}
+
+	@Test
+	void onException_baseRuleWithEmptyDetail_subclassWithoutARuleLogsNothing() throws Throwable {
+		run(new SchemaValidationException("Schema is invalid"), Hop.of(new OnExceptionValidationHierarchy()));
+
+		assertThat(logged).isEmpty();
+	}
+
+	@Test
+	void onException_subclassWithItsOwnRule_isLoggedByThatRuleAndNotTheEmptyBaseRule() throws Throwable {
+		run(new FieldValidationException("Field 'email' is invalid"), Hop.of(new OnExceptionValidationHierarchy()));
+
+		assertThat(logged.get(0).message()).isEmpty();
+		assertThat(exceptionOf(logMap())).containsExactly(Map.entry("class", FieldValidationException.class.getName()));
+		assertThat(only()).doesNotContain("email");
+	}
+
+	@Test
+	void onException_subclassOfASubclassWithARule_usesTheNearestRule() throws Throwable {
+		run(new RequiredFieldException("Field 'email' is required"), Hop.of(new OnExceptionValidationHierarchy()));
+
+		assertThat(logged.get(0).message()).isEmpty();
+		assertThat(exceptionOf(logMap())).containsExactly(Map.entry("class", RequiredFieldException.class.getName()));
+		assertThat(only()).doesNotContain("email");
 	}
 
 	@Test
