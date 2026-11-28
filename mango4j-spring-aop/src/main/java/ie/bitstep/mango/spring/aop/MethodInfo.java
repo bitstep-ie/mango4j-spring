@@ -46,6 +46,9 @@ public class MethodInfo {
 	private String sourceClassName;
 
 	@JsonIgnore
+	private String sourcePackageName;
+
+	@JsonIgnore
 	private Integer lineNumber;
 
 	public MethodInfo(ProceedingJoinPoint joinPoint) {
@@ -80,6 +83,32 @@ public class MethodInfo {
 	}
 
 	/**
+	 * The package of {@link #getSourceClassName()}.
+	 *
+	 * @return the package name, empty for a class in the default package, or {@code null} when there is no method
+	 */
+	@JsonIgnore
+	public String getSourcePackageName() {
+		resolveSource();
+		return sourcePackageName;
+	}
+
+	/**
+	 * The name of {@link #getSourceClassName()} without its package; a nested class keeps its outer class, as in
+	 * {@code Outer$Inner}.
+	 *
+	 * @return the class name without the package, or {@code null} when there is no method
+	 */
+	@JsonIgnore
+	public String getSourceSimpleClassName() {
+		resolveSource();
+		if (sourceClassName == null) {
+			return null;
+		}
+		return sourcePackageName.isEmpty() ? sourceClassName : sourceClassName.substring(sourcePackageName.length() + 1);
+	}
+
+	/**
 	 * The first line of the method in its source file: the lowest line number the compiler recorded for the method.
 	 * It lets you tell which version of the code is running, because the number moves when the code above it changes.
 	 *
@@ -97,6 +126,7 @@ public class MethodInfo {
 		}
 		Method implementation = AopUtils.getMostSpecificMethod(method, targetClass);
 		sourceClassName = implementation.getDeclaringClass().getName();
+		sourcePackageName = implementation.getDeclaringClass().getPackageName();
 		lineNumber = firstLine(implementation);
 		sourceResolved = true;
 	}

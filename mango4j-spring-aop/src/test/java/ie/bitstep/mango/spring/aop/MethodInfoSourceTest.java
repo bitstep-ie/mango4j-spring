@@ -80,10 +80,29 @@ class MethodInfoSourceTest {
 	}
 
 	@Test
+	void package_andClassAreSplit_andANestedClassKeepsItsOuterClass() throws Exception {
+		MethodInfo info = info(Impl.class, Impl.class.getMethod("ownLine"));
+
+		assertThat(info.getSourcePackageName()).isEqualTo("ie.bitstep.mango.spring.aop");
+		assertThat(info.getSourceSimpleClassName()).isEqualTo("MethodInfoSourceTest$Impl");
+	}
+
+	@Test
+	void classInTheDefaultPackage_hasAnEmptyPackageAndTheWholeNameAsClass() throws Exception {
+		Class<?> inDefaultPackage = Class.forName("DefaultPackageFixture", true, getClass().getClassLoader());
+		MethodInfo info = info(inDefaultPackage, inDefaultPackage.getMethod("run"));
+
+		assertThat(info.getSourcePackageName()).isEmpty();
+		assertThat(info.getSourceSimpleClassName()).isEqualTo("DefaultPackageFixture");
+	}
+
+	@Test
 	void noMethod_hasNoSource() {
 		MethodInfo info = new MethodInfo(Impl.class, null);
 
 		assertThat(info.getSourceClassName()).isNull();
+		assertThat(info.getSourcePackageName()).isNull();
+		assertThat(info.getSourceSimpleClassName()).isNull();
 		assertThat(info.getLineNumber()).isNull();
 	}
 

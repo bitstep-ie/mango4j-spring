@@ -103,7 +103,7 @@ class DiagnosticContextLoggerTest {
 		// then
 		verify(mockLoggerAdapter).logEntry(eq(testLogger), loggableCaptor.capture());
 
-		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(loggableCaptor.getValue()))).isEqualTo("{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
+		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(loggableCaptor.getValue()))).isEqualTo("{\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
 	}
 
 	@Test
@@ -168,7 +168,7 @@ class DiagnosticContextLoggerTest {
 		Map<String, Object> captured = (Map<String, Object>) loggableCaptor.getValue();
 		captured.remove(DiagnosticContext.LOG_KEY_TIMESTAMP);
 
-		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(captured))).isEqualTo("{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
+		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(captured))).isEqualTo("{\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
 	}
 
 	@Test
@@ -199,7 +199,7 @@ class DiagnosticContextLoggerTest {
 		Map<String, Object> captured = (Map<String, Object>) loggableCaptor.getValue();
 		captured.remove(DiagnosticContext.LOG_KEY_TIMESTAMP);
 
-		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(captured))).isEqualTo("{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
+		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(captured))).isEqualTo("{\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
 		assertThat(messageCaptor.getValue()).isEmpty();    // the default detail puts the message in exception and stacktrace
 	}
 

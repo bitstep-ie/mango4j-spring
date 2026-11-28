@@ -294,7 +294,7 @@ class DummyAspectDelegateTest {
 			assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 				"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 					"\"correlationid\":\"TID55\"," +
-					"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"" + methodName + "\"}," +
+					"\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DummyAspectDelegateTest$TestController\",\"method\":\"" + methodName + "\"}," +
 					"\"params\":{" +
 					"\"p1\":{\"lname\":\"val1\"}," +     // param object content logged immutably
 					"\"accId\":\"" + acctId + "\"," +        // param value masked
@@ -480,7 +480,7 @@ class DummyAspectDelegateTest {
 		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"performNoAnnotatedParams\"}," +
+				"\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DummyAspectDelegateTest$TestController\",\"method\":\"performNoAnnotatedParams\"}," +
 				"\"responsetime\":");                    // method run duration in ms
 	}
 
@@ -508,7 +508,7 @@ class DummyAspectDelegateTest {
 
 		// then
 		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
-			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\",\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"performAnnotatedParamsNoNamesNotNull\"},\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"1234567890\",\"list\":[\"ONE\",\"TWO\",\"THREE\"]},\"responsetime\"");                    // method run duration in ms
+			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\",\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DummyAspectDelegateTest$TestController\",\"method\":\"performAnnotatedParamsNoNamesNotNull\"},\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"1234567890\",\"list\":[\"ONE\",\"TWO\",\"THREE\"]},\"responsetime\"");                    // method run duration in ms
 	}
 
 	@Test
@@ -591,7 +591,7 @@ class DummyAspectDelegateTest {
 		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
+				"\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
 				"\"params\":{" +
 				"\"p1\":{\"lname\":\"val1\"}," +     // param object content logged immutably
 				"\"accId\":\"12345*****\"," +        // param value masked
@@ -631,7 +631,7 @@ class DummyAspectDelegateTest {
 		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
+				"\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
 				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
 				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
@@ -671,7 +671,7 @@ class DummyAspectDelegateTest {
 		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
+				"\"source\":{\"package\":\"ie.bitstep.mango.spring.logging.internal\",\"class\":\"DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
 				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
 				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +

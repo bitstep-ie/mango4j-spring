@@ -82,12 +82,13 @@ public int funMethodWithParametersAndResponse(@LoggableParam(name = "hiParam") S
 Every log entry, and every nested call in `called`, says where it comes from in a `source` node:
 
 ```json
-"source": { "class": "com.acme.orders.OrderService", "method": "place", "line": 42 }
+"source": { "package": "com.acme.orders", "class": "OrderService", "method": "place", "line": 42 }
 ```
 
 | Key | Value |
 |---|---|
-| `class` | The fully qualified name of the class that declares the method, with its package. For an inherited method it is the superclass that declares it, and for an interface call it is the implementation, so it names the code that really runs. A nested class is written `Outer$Inner`. |
+| `package` | The package of the class that declares the method. Left out for a class in the default package. |
+| `class` | The class that declares the method, without its package. For an inherited method it is the superclass that declares it, and for an interface call it is the implementation, so it names the code that really runs. A nested class is written `Outer$Inner`. |
 | `method` | The method name. |
 | `line` | The first line of the method, from the line numbers the compiler recorded in the class file. Left out when the class was compiled without line numbers (`-g:none`) or its bytes cannot be read. |
 

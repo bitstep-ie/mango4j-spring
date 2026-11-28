@@ -21,7 +21,7 @@ public Order placeOrder(OrderRequest request) {
 
 ```json
 {
-  "source": { "class": "com.acme.orders.OrderService", "method": "placeOrder", "line": 31 },
+  "source": { "package": "com.acme.orders", "class": "OrderService", "method": "placeOrder", "line": 31 },
   "exception": {
     "class": "com.acme.PaymentDeclinedException",
     "message": "Payment declined for order 1042",

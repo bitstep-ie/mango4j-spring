@@ -42,7 +42,6 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.LinkedHashMap;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
@@ -776,12 +775,14 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
-	void precedence_globalRuleOverridesLogException() throws Throwable {ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IllegalStateException.class, CLASS_NAME).build());
+	void precedence_globalRuleOverridesLogException() throws Throwable {
+		ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IllegalStateException.class, CLASS_NAME).build());
 
 		run(new IllegalStateException("boom-secret"), Hop.of(new DefaultDetail()));
 
 		assertThat(logged.get(0).message()).isEmpty();
-		assertThat(only()).doesNotContain("boom-secret").doesNotContain("\"stacktrace\"");}
+		assertThat(only()).doesNotContain("boom-secret").doesNotContain("\"stacktrace\"");
+	}
 
 	@Test
 	void precedence_globalRuleWithNoDetail_logsNothing() throws Throwable {
@@ -793,11 +794,13 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
-	void precedence_globalRuleNotMatching_fallsBackToLogException() throws Throwable {ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IOException.class, CLASS_NAME).build());
+	void precedence_globalRuleNotMatching_fallsBackToLogException() throws Throwable {
+		ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IOException.class, CLASS_NAME).build());
 
 		run(new IllegalStateException("boom"), Hop.of(new MessageOnly()));
 
-		assertThat(logged.get(0).message()).isEqualTo("boom");}
+		assertThat(logged.get(0).message()).isEqualTo("boom");
+	}
 
 	@Test
 	void precedence_onExceptionOverridesGlobalRule() throws Throwable {
@@ -871,14 +874,16 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
-	void precedence_globalRules_mostSpecificTypeWins_whateverOrder() throws Throwable {ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder()
+	void precedence_globalRules_mostSpecificTypeWins_whateverOrder() throws Throwable {
+		ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder()
 			.on(RuntimeException.class, CLASS_NAME)
 			.on(IllegalStateException.class, MESSAGE)
 			.build());
 
 		run(new IllegalStateException("boom-MSG"), Hop.of(new DefaultDetail()));
 
-		assertThat(logged.get(0).message()).isEqualTo("boom-MSG");}
+		assertThat(logged.get(0).message()).isEqualTo("boom-MSG");
+	}
 
 	@Test
 	void onException_ruleForASuperclass_matchesSubclasses() throws Throwable {
@@ -1061,11 +1066,13 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
-	void globalRuleDoesNotMakeParentRerecordChildException() throws Throwable {ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IllegalStateException.class, MESSAGE, EXCEPTION).build());
+	void globalRuleDoesNotMakeParentRerecordChildException() throws Throwable {
+		ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IllegalStateException.class, MESSAGE, EXCEPTION).build());
 
 		run(new IllegalStateException("boom"), Hop.of(new DefaultDetail()), Hop.of(new DefaultDetail()));
 
-		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(1);}
+		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(1);
+	}
 
 	// ---- @LoggableClass exceptions -------------------------------------------------------------
 

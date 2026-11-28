@@ -11,7 +11,7 @@
    unless it has a matching `@OnException`
  * **Breaking:** `logException = true|false` is replaced by the array (`false` is `{}`); `stacktrace` is now an object
    (`exception`, `message`, `frames`, `cause`) instead of a list of lines; the flat `method` (`OrderService.place`, no package) is replaced by a `source` node
-   (`class` with the package, `method` and `line`), on every entry and nested call; there is no `reason` field: the
+   (`package`, `class`, `method` and `line`), on every entry and nested call; there is no `reason` field: the
    class, the message and the fields of a `@LoggableClass` exception are in one `exception` object (`class`, `message`,
    then the fields), and the log message is the message of the first exception that selects `MESSAGE` but neither `EXCEPTION` nor
    `STACK_TRACE` (empty otherwise) instead of the texts joined with `; `; exceptions are

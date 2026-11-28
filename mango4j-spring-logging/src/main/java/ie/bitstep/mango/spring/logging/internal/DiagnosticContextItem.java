@@ -28,6 +28,7 @@ public class DiagnosticContextItem implements ToLoggable {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DiagnosticContextItem.class);
 
 	public static final String KEY_SOURCE = "source";
+	public static final String KEY_SOURCE_PACKAGE = "package";
 	public static final String KEY_SOURCE_CLASS = "class";
 	public static final String KEY_SOURCE_METHOD = "method";
 	public static final String KEY_SOURCE_LINE = "line";
@@ -222,10 +223,14 @@ public class DiagnosticContextItem implements ToLoggable {
 	}
 
 
-	/** where the logged method is: its class (with the package), its name and the line it starts on, when known */
+	/** where the logged method is: its package, class and name, and the line it starts on when known */
 	private Map<String, Object> sourceNode() {
 		Map<String, Object> source = new LinkedHashMap<>();
-		source.put(KEY_SOURCE_CLASS, methodInfo.getSourceClassName());
+		String packageName = methodInfo.getSourcePackageName();
+		if (packageName != null && !packageName.isEmpty()) {
+			source.put(KEY_SOURCE_PACKAGE, packageName);
+		}
+		source.put(KEY_SOURCE_CLASS, methodInfo.getSourceSimpleClassName());
 		source.put(KEY_SOURCE_METHOD, methodInfo.getMethodName());
 		Integer line = methodInfo.getLineNumber();
 		if (line != null) {
