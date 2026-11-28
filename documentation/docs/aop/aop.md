@@ -101,22 +101,59 @@ to other components.
 ## Reading and changing arguments: `ParameterMapper`
 
 `ParameterMapper.map(joinPoint)` pairs each argument with its declared `Parameter`, so an aspect can work by name and
-annotation instead of by index.
+annotation instead of by index. Changing an argument takes two steps: call `setValue` on its `ParameterValue`, then
+hand `getModifiedArguments()` to `proceed(...)`. Without the second step the method still receives the original values.
+
+### Example: trimming marked parameters
+
+A `@Trim` annotation that removes leading and trailing whitespace from the `String` parameters it is placed on.
 
 ```java
-@Around("execution(* com.acme.api..*(..))")
-public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
-    MappedMethodParameters params = ParameterMapper.map(joinPoint);
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.PARAMETER)
+public @interface Trim { }
+```
 
-    for (ParameterValue p : params.getParameterValues()) {
-        if (p.getAnnotation(Trim.class) != null && p.getValue() instanceof String s) {
-            p.setValue(s.trim());              // change the argument
+```java
+@Aspect
+@Component
+public class TrimAspect {
+
+    @Around("execution(* com.acme.service..*(..))")
+    public Object trimStrings(ProceedingJoinPoint joinPoint) throws Throwable {
+        MappedMethodParameters params = ParameterMapper.map(joinPoint);
+
+        for (ParameterValue p : params.getParameterValues()) {
+            if (p.getAnnotation(Trim.class) != null && p.getValue() instanceof String s) {
+                p.setValue(s.trim());                                  // 1. change the value
+            }
         }
-    }
 
-    return joinPoint.proceed(params.getModifiedArguments());   // pass the changed values on
+        return joinPoint.proceed(params.getModifiedArguments());      // 2. pass the changed values on
+    }
 }
 ```
+
+```java
+@Service
+public class CustomerService {
+
+    public String register(@Trim String name, String note) {
+        return "[" + name + "][" + note + "]";
+    }
+}
+```
+
+```java
+customerService.register("  Ada  ", "  keep  ");   // "[Ada][  keep  ]"  (only `name` is marked)
+customerService.register(null, null);               // "[null][null]"     (null is left alone)
+```
+
+Only `name` is trimmed, because only it carries `@Trim`. A `null` argument is not a `String`, so the `instanceof` check
+skips it.
+
+The same pattern works for anything you want to do to an argument before the method runs, such as filling in a default,
+masking a value, or replacing it with a different object.
 
 | Type | What it gives you |
 |---|---|
@@ -144,6 +181,8 @@ OrderService proxied = ProxyBuilder.withTarget(new OrderService())
 * Provide **either** `@Aspect` objects **or** `org.aopalliance.aop.Advice` instances (for example a
   `MethodInterceptor`), not both. Mixing them throws an `IllegalStateException`.
 * At least one aspect or advice is required.
+* An `@Aspect` class with pointcut expressions needs `aspectjweaver` on the runtime classpath to parse them. Spring Boot's
+  AOP starter brings it in; in a plain project add `org.aspectj:aspectjweaver` yourself.
 * Without `@Aspect`, every object passed must be an `Advice`, or `build()` throws an `IllegalArgumentException`.
 * `withAspects(...)` adds several in one call.
 
