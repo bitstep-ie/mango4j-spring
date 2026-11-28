@@ -142,9 +142,13 @@ ExceptionDetailStrategy exceptionDetailStrategy() {
         .on(NotFoundException.class)                                // no detail: log nothing
         .on(ValidationException.class, CLASS_NAME)
         .on(DataAccessException.class, CLASS_NAME, MESSAGE, CAUSE, STACK_TRACE)
+        .on(List.of(IOException.class, TimeoutException.class), CLASS_NAME)      // several types, one rule
         .build();
 }
 ```
+
+A rule can take several types, as `@OnException(type = { … })` does. Each listed type, and its subclasses, is covered
+by the rule, and a subclass with a rule of its own still wins. A rule needs at least one type.
 
 You can also implement the interface yourself, to decide from the exception and the method:
 

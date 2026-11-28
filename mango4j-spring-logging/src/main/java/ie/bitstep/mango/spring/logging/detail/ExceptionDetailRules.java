@@ -5,8 +5,10 @@ import ie.bitstep.mango.spring.aop.MethodInfo;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,6 +21,7 @@ import java.util.Set;
  * ExceptionDetailRules.builder()
  *     .on(NotFoundException.class)                         // nothing
  *     .on(ValidationException.class, CLASS_NAME)
+ *     .on(List.of(IOException.class, TimeoutException.class), CLASS_NAME)   // several types, one rule
  *     .on(DataAccessException.class, CLASS_NAME, MESSAGE, CAUSE, STACK_TRACE)
  *     .build();
  * </pre>
@@ -60,10 +63,26 @@ public final class ExceptionDetailRules implements ExceptionDetailStrategy {
 		 * @param detail what to log; none means log nothing for matching exceptions
 		 */
 		public Builder on(Class<? extends Throwable> type, ExceptionDetail... detail) {
+			return on(List.of(type), detail);
+		}
+
+		/**
+		 * One rule for several exception types, like {@code @OnException(type = {A.class, B.class}, ...)}. Each type
+		 * is ranked on its own, so the subclasses of each one are covered unless they have a more specific rule.
+		 *
+		 * @param types  the exception types the rule applies to; at least one
+		 * @param detail what to log; none means log nothing for matching exceptions
+		 */
+		public Builder on(Collection<? extends Class<? extends Throwable>> types, ExceptionDetail... detail) {
+			if (types == null || types.isEmpty()) {
+				throw new IllegalArgumentException("A rule needs at least one exception type");
+			}
 			Set<ExceptionDetail> set = detail.length == 0
 				? EnumSet.noneOf(ExceptionDetail.class)
 				: EnumSet.copyOf(Arrays.asList(detail));
-			rules.add(new Rule(type, set));
+			for (Class<? extends Throwable> type : types) {
+				rules.add(new Rule(Objects.requireNonNull(type, "exception type"), set));
+			}
 			return this;
 		}
 

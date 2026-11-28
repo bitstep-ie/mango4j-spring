@@ -1,5 +1,6 @@
 package ie.bitstep.mango.spring.logging.detail;
 
+import ie.bitstep.mango.logging.annotations.ExceptionDetail;
 import ie.bitstep.mango.logging.annotations.LoggableMethod;
 import ie.bitstep.mango.logging.annotations.OnException;
 import ie.bitstep.mango.spring.aop.MethodInfo;
@@ -9,12 +10,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.EnumSet;
+import java.io.UncheckedIOException;
 import java.util.Optional;
 
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CAUSE;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CLASS_NAME;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.MESSAGE;
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.STACK_TRACE;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -147,5 +152,48 @@ class ExceptionDetailStrategyTest {
 		new ExceptionDetailStrategyRegistrar(provider).register();
 
 		assertThat(ExceptionDetailResolver.resolve(mi("plain"), new IOException())).containsExactly(MESSAGE);
+	}
+
+	@Test
+	void rules_oneRuleForSeveralTypes_appliesToEachOfThemAndTheirSubclasses() {
+		ExceptionDetailRules rules = ExceptionDetailRules.builder()
+			.on(List.of(IOException.class, IllegalStateException.class), CLASS_NAME)
+			.build();
+
+		assertThat(rules.getDetail(new IOException(), null)).contains(EnumSet.of(CLASS_NAME));
+		assertThat(rules.getDetail(new UncheckedIOException(new IOException()), null)).isEmpty();   // not an IOException
+		assertThat(rules.getDetail(new IllegalStateException(), null)).contains(EnumSet.of(CLASS_NAME));
+		assertThat(rules.getDetail(new java.io.FileNotFoundException(), null)).contains(EnumSet.of(CLASS_NAME));    // a subclass of IOException
+		assertThat(rules.getDetail(new IllegalArgumentException(), null)).isEmpty();
+	}
+
+	@Test
+	void rules_severalTypesWithEmptyDetail_logNothingForAnyOfThem() {
+		ExceptionDetailRules rules = ExceptionDetailRules.builder()
+			.on(List.of(IOException.class, IllegalStateException.class))
+			.build();
+
+		assertThat(rules.getDetail(new IOException(), null)).contains(EnumSet.noneOf(ExceptionDetail.class));
+		assertThat(rules.getDetail(new IllegalStateException(), null)).contains(EnumSet.noneOf(ExceptionDetail.class));
+	}
+
+	@Test
+	void rules_aSubclassWithItsOwnRule_beatsTheMultiTypeRule() {
+		ExceptionDetailRules rules = ExceptionDetailRules.builder()
+			.on(List.of(IOException.class, IllegalStateException.class))
+			.on(java.io.FileNotFoundException.class, MESSAGE)
+			.build();
+
+		assertThat(rules.getDetail(new java.io.FileNotFoundException(), null)).contains(EnumSet.of(MESSAGE));
+		assertThat(rules.getDetail(new IOException(), null)).contains(EnumSet.noneOf(ExceptionDetail.class));
+	}
+
+	@Test
+	void rules_aRuleWithNoTypes_isRejected() {
+		ExceptionDetailRules.Builder builder = ExceptionDetailRules.builder();
+		List<Class<? extends Throwable>> none = List.of();
+
+		assertThatThrownBy(() -> builder.on(none, CLASS_NAME)).isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> builder.on((List<Class<? extends Throwable>>) null, CLASS_NAME)).isInstanceOf(IllegalArgumentException.class);
 	}
 }
