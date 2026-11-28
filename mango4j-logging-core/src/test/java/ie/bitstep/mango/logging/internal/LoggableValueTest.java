@@ -2,7 +2,7 @@ package ie.bitstep.mango.logging.internal;
 
 import ie.bitstep.mango.logging.annotations.LoggableView;
 import ie.bitstep.mango.logging.converters.CollectionToSize;
-import ie.bitstep.mango.masking.IdMasker;
+import ie.bitstep.mango.utils.masking.IdMasker;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

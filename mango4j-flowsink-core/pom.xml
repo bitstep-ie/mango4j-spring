@@ -7,16 +7,29 @@
     <parent>
         <groupId>ie.bitstep.mango</groupId>
         <artifactId>mango4j</artifactId>
-        <version>4.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
         <relativePath/>
     </parent>
 
     <artifactId>mango4j-flowsink-core</artifactId>
+    <version>4.0.0-SNAPSHOT</version>
+
+    <properties>
+        <opentelemetry.api.version>1.53.0</opentelemetry.api.version>
+    </properties>
     <packaging>jar</packaging>
     <name>mango4j-flowsink-core</name>
 
     <build>
         <plugins>
+            <!-- mango4j 1.0.0 parent expects checkstyle.xml in each module; use the one at the repo root -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <configuration>
+                    <configLocation>${maven.multiModuleProjectDirectory}/checkstyle.xml</configLocation>
+                </configuration>
+            </plugin>
             <!-- PITEST: mvn -pl mango4j-flowsink-core test-compile org.pitest:pitest-maven:mutationCoverage -->
             <plugin>
                 <groupId>org.pitest</groupId>

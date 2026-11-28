@@ -4,7 +4,7 @@ import ie.bitstep.mango.logging.LogUtils;
 
 import ie.bitstep.mango.logging.internal.LoggableValue;
 
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ie.bitstep.mango.spring.aop.MethodInfo;
 import ie.bitstep.mango.logging.test.ListBuilder;
 import ie.bitstep.mango.logging.test.MapBuilder;
@@ -14,8 +14,8 @@ import ie.bitstep.mango.logging.annotations.LoggableField;
 import ie.bitstep.mango.logging.annotations.LoggableView;
 import ie.bitstep.mango.logging.converters.CollectionToSize;
 import ie.bitstep.mango.logging.converters.ConverterFactory;
-import ie.bitstep.mango.masking.FullMasker;
-import ie.bitstep.mango.masking.PanMasker;
+import ie.bitstep.mango.utils.masking.FullMasker;
+import ie.bitstep.mango.utils.masking.PanMasker;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;

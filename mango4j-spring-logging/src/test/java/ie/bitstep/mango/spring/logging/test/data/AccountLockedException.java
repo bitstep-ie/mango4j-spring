@@ -2,8 +2,8 @@ package ie.bitstep.mango.spring.logging.test.data;
 
 import ie.bitstep.mango.logging.annotations.LoggableClass;
 import ie.bitstep.mango.logging.annotations.LoggableField;
-import ie.bitstep.mango.masking.IdMasker;
-import ie.bitstep.mango.masking.Mask;
+import ie.bitstep.mango.utils.masking.IdMasker;
+import ie.bitstep.mango.utils.masking.Mask;
 
 /**
  * Test exception with loggable fields; the account id is masked with {@link IdMasker}.

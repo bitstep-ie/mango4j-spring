@@ -15,10 +15,10 @@ import ie.bitstep.mango.logging.test.data.SecretDataLogProjection;
 import ie.bitstep.mango.logging.test.data.SecretDataLogProjectionToMap;
 import ie.bitstep.mango.logging.converters.CollectionToSize;
 import ie.bitstep.mango.logging.converters.Converter;
-import ie.bitstep.mango.masking.FullMasker;
-import ie.bitstep.mango.masking.IdMasker;
-import ie.bitstep.mango.masking.Mask;
-import ie.bitstep.mango.masking.PanMasker;
+import ie.bitstep.mango.utils.masking.FullMasker;
+import ie.bitstep.mango.utils.masking.IdMasker;
+import ie.bitstep.mango.utils.masking.Mask;
+import ie.bitstep.mango.utils.masking.PanMasker;
 import org.assertj.core.util.Lists;
 import org.hibernate.HibernateException;
 import org.hibernate.engine.spi.SharedSessionContractImplementor;
@@ -771,7 +771,7 @@ class LoggerMapperTest {
 
 		// then
 		assertThat(json).isEqualTo("{\"nameDef\":\"defName55\",\"logName\":\"logName55\",\"jsonName\":\"jsonName55\"," +
-			"\"account\":\"23453XXXXX\",\"pans\":[\"543223XXXXXX6562\",\"543255XXXXXX6834\"],\"list\":3,\"str10\":\"1234567...\"," +
+			"\"account\":\"23453*****\",\"pans\":[\"543223******6562\",\"543255******6834\"],\"list\":3,\"str10\":\"1234567...\"," +
 			"\"calc\":\"calculated\"}");
 	}
 
@@ -825,7 +825,7 @@ class LoggerMapperTest {
 
 		// then
 		assertThat(json).isEqualTo("{\"nameDef\":\"defName55\",\"logName\":\"logName55\"," +
-			"\"jsonName\":\"jsonName55\",\"account\":\"23453XXXXX\"," +
+			"\"jsonName\":\"jsonName55\",\"account\":\"23453*****\"," +
 			"\"list\":3,\"anotherList\":3,\"generic\":\"23######65\"}");
 	}
 
@@ -947,7 +947,7 @@ class LoggerMapperTest {
 	@Test
 	void toJsonString_whenPojoLoggableAll() {
 		String json = LoggerMapper.toJsonString(new TestPojoLoggableParams());
-		assertThat(json).isEqualTo("{\"nestedPojo\":{\"nameDef\":\"defName55\",\"logName\":\"logName55\",\"jsonName\":\"jsonName55\",\"account\":\"23453XXXXX\",\"list\":3,\"anotherList\":3,\"generic\":\"23######65\"},\"map\":{\"key1\":\"***\",\"key2\":null}}");
+		assertThat(json).isEqualTo("{\"nestedPojo\":{\"nameDef\":\"defName55\",\"logName\":\"logName55\",\"jsonName\":\"jsonName55\",\"account\":\"23453*****\",\"list\":3,\"anotherList\":3,\"generic\":\"23######65\"},\"map\":{\"key1\":\"*\",\"key2\":null}}");
 	}
 
 	// Tests to kill surviving mutations
@@ -1075,7 +1075,7 @@ class LoggerMapperTest {
 		Map<String, Object> result = LoggerMapper.toLoggablePojo(instance, LoggableView.ALL);
 
 		// Value should be masked
-		assertThat(result.get("secret")).isEqualTo("***");
+		assertThat(result.get("secret")).isEqualTo("*");
 	}
 
 	@Test

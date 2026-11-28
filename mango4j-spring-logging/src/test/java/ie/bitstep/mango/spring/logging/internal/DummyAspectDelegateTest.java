@@ -5,7 +5,7 @@ import ie.bitstep.mango.spring.logging.SpringLogUtils;
 
 import ie.bitstep.mango.logging.internal.LoggerMapper;
 
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ie.bitstep.mango.spring.aop.MethodInfo;
 import ie.bitstep.mango.spring.aop.MethodInfoFactory;
 import ie.bitstep.mango.spring.logging.LogContext;
@@ -22,8 +22,8 @@ import ie.bitstep.mango.spring.logging.web.WebMDCField;
 import ie.bitstep.mango.logging.test.MDCTestUtils;
 import ie.bitstep.mango.logging.converters.CollectionToSize;
 import ie.bitstep.mango.logging.converters.Converter;
-import ie.bitstep.mango.masking.IdMasker;
-import ie.bitstep.mango.masking.Mask;
+import ie.bitstep.mango.utils.masking.IdMasker;
+import ie.bitstep.mango.utils.masking.Mask;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.AfterEach;
@@ -426,7 +426,7 @@ class DummyAspectDelegateTest {
 
 	@Test
 	void interceptLoggableMethod_whenSuccess() throws Throwable {
-		interceptLoggableMethod_whenSuccess("perform", "12345XXXXX");
+		interceptLoggableMethod_whenSuccess("perform", "12345*****");
 	}
 
 	@Test
@@ -436,21 +436,21 @@ class DummyAspectDelegateTest {
 
 	@Test
 	void interceptLoggableMethodTRackSplit_whenSuccess() throws Throwable {
-		interceptLoggableMethod_whenSuccess("trackSplit", "12345XXXXX");
+		interceptLoggableMethod_whenSuccess("trackSplit", "12345*****");
 	}
 
 	@ParameterizedTest
 	@ValueSource(strings = {"trackTrack", "trackDontTrack", "trackTrail"})
 	void interceptLoggableMethodTrackTrack_whenSuccess() throws Throwable {
 		MDC.put(WebMDCField.CORRELATION_ID.getFieldName(), null);
-		interceptLoggableMethod_whenSuccess("trackTrack", "12345XXXXX");
+		interceptLoggableMethod_whenSuccess("trackTrack", "12345*****");
 	}
 
 	@Test
 	void interceptLoggableMethodAppendExistingCorrelationId_whenSuccess() throws Throwable {
 		MDC.put(WebMDCField.CORRELATION_ID.getFieldName(), UUID.randomUUID().toString());
 
-		interceptLoggableMethod_whenSuccess("trackTrail", "12345XXXXX");
+		interceptLoggableMethod_whenSuccess("trackTrail", "12345*****");
 	}
 
 	@Test
@@ -512,7 +512,7 @@ class DummyAspectDelegateTest {
 
 	@Test
 	void interceptLoggableMethodNoLogReturn_whenSuccess() throws Throwable {
-		interceptLoggableMethod_whenSuccess("performNoLogReturn", "12345XXXXX");
+		interceptLoggableMethod_whenSuccess("performNoLogReturn", "12345*****");
 	}
 
 	@Test
@@ -593,7 +593,7 @@ class DummyAspectDelegateTest {
 				"\"method\":\"TestChildController.perform\"," +
 				"\"params\":{" +
 				"\"p1\":{\"lname\":\"val1\"}," +     // param object content logged immutably
-				"\"accId\":\"12345XXXXX\"," +        // param value masked
+				"\"accId\":\"12345*****\"," +        // param value masked
 				"\"list\":3}," +                     // param value converted
 				// "someOther" param is not logged because not annotated
 				"\"response\":{\"lname\":\"resp9\"}," +    // response object content logged
@@ -631,7 +631,7 @@ class DummyAspectDelegateTest {
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
 				"\"method\":\"TestController.perform\"," +
-				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345XXXXX\",\"list\":3}," +
+				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
 				"\"reason\":\"failed5\"," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
 				"\"responsetime\":");
@@ -671,7 +671,7 @@ class DummyAspectDelegateTest {
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
 				"\"method\":\"TestController.perform\"," +
-				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345XXXXX\",\"list\":3}," +
+				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
 				"\"reason\":\"failed5\"," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
 				"\"response\":{\"lname\":\"resp9\"}," +

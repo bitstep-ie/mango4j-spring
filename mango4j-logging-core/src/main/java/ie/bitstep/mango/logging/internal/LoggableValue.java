@@ -1,7 +1,7 @@
 package ie.bitstep.mango.logging.internal;
 
 import ie.bitstep.mango.logging.annotations.LoggableView;
-import ie.bitstep.mango.masking.Masker;
+import ie.bitstep.mango.utils.masking.Masker;
 
 import java.util.function.UnaryOperator;
 

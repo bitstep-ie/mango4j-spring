@@ -7,7 +7,7 @@
     <parent>
         <groupId>ie.bitstep.mango</groupId>
         <artifactId>mango4j</artifactId>
-        <version>4.0.0-SNAPSHOT</version>
+        <version>1.0.0</version>
         <!-- resolved from the local/remote Maven repository (mango4j repo) -->
         <relativePath/>
     </parent>
@@ -16,6 +16,7 @@
 
 
     <artifactId>mango4j-spring-parent</artifactId>
+    <version>4.0.0-SNAPSHOT</version>
 
     <name>Mango4j Spring Parent</name>
     <description>Spring Boot support libraries for Mango4j</description>
@@ -25,7 +26,7 @@
         <maven.dependency.plugin>3.9.0</maven.dependency.plugin>
 
         <!--    Dependencies versions    -->
-        <mango4j.version>${project.version}</mango4j.version>
+        <mango4j.version>1.0.0</mango4j.version>
         <spring-boot.version>4.1.2</spring-boot.version>
         <commons-collections4.version>4.6.0</commons-collections4.version>
         <logstash-logback-encoder.version>9.0</logstash-logback-encoder.version>
@@ -34,6 +35,14 @@
 
     <build>
         <plugins>
+            <!-- mango4j 1.0.0 parent expects checkstyle.xml in each module; use the one at the repo root -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <configuration>
+                    <configLocation>${maven.multiModuleProjectDirectory}/checkstyle.xml</configLocation>
+                </configuration>
+            </plugin>
             <!-- This group is Spring: the no-spring rule from mango4j-parent does not apply -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -126,6 +135,26 @@
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
                 <version>${junit-jupiter.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Compile/test library versions come from the mango4j 1.0.0 parent; import their BOMs before Spring Boot's -->
+            <!-- Only databind/core are pinned: Spring 7 itself runs on Jackson 3, which needs Boot's newer jackson-annotations -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${jackson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>${mockito-core.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>

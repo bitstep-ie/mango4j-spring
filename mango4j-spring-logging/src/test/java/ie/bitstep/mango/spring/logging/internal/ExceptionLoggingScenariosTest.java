@@ -20,7 +20,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.mockito.Mockito;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.event.Level;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -395,7 +395,11 @@ class ExceptionLoggingScenariosTest {
 
 	@SuppressWarnings("unchecked")
 	private Map<String, Object> logMap() {
-		return new ObjectMapper().readValue(only(), Map.class);
+		try {
+			return new ObjectMapper().readValue(only(), Map.class);
+		} catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	@SuppressWarnings("unchecked")

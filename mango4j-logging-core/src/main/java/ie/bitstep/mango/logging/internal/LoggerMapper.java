@@ -1,10 +1,10 @@
 package ie.bitstep.mango.logging.internal;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
-import tools.jackson.databind.MapperFeature;
-import tools.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import ie.bitstep.mango.logging.LogProjection;
 import ie.bitstep.mango.logging.LogProjectionToMap;
 import ie.bitstep.mango.logging.adapter.AbstractLoggerAdapter;
@@ -18,9 +18,9 @@ import ie.bitstep.mango.logging.internal.accessors.GetterAccessor;
 import ie.bitstep.mango.logging.internal.accessors.PropertyAccessor;
 import ie.bitstep.mango.logging.converters.Converter;
 import ie.bitstep.mango.logging.converters.ConverterFactory;
-import ie.bitstep.mango.masking.Mask;
-import ie.bitstep.mango.masking.Masker;
-import ie.bitstep.mango.masking.MaskerFactory;
+import ie.bitstep.mango.utils.masking.Mask;
+import ie.bitstep.mango.utils.masking.Masker;
+import ie.bitstep.mango.utils.masking.MaskerFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.proxy.HibernateProxy;
 import org.hibernate.proxy.LazyInitializer;

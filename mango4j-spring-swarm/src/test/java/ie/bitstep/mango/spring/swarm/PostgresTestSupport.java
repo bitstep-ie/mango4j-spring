@@ -10,7 +10,7 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ie.bitstep.mango.spring.swarm.db.JdbcTaskRepository;
 import ie.bitstep.mango.spring.swarm.db.TaskRepository;
 import ie.bitstep.mango.spring.swarm.worker.JdbcWorkerRegistry;

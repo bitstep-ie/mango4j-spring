@@ -24,8 +24,8 @@ import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import ie.bitstep.mango.spring.swarm.PostgresTestSupport;
 import ie.bitstep.mango.spring.swarm.TaskStatus;
 
@@ -753,7 +753,7 @@ class TaskRepositoryTest extends PostgresTestSupport {
 		PreparedStatement statement = mock(PreparedStatement.class);
 
 		var method = JdbcTaskRepository.class.getDeclaredMethod(
-				"setJson", PreparedStatement.class, tools.jackson.databind.JsonNode.class);
+				"setJson", PreparedStatement.class, com.fasterxml.jackson.databind.JsonNode.class);
 		method.setAccessible(true);
 		method.invoke(
 				repository, statement, JsonNodeFactory.instance.objectNode().put("subject", "hello"));
@@ -786,15 +786,15 @@ class TaskRepositoryTest extends PostgresTestSupport {
 	void jsonSerializationFailuresBecomeSqlExceptions() throws Exception {
 		ObjectMapper failingMapper = new ObjectMapper() {
 			@Override
-			public String writeValueAsString(Object value) throws tools.jackson.core.JacksonException {
-				throw new tools.jackson.core.JacksonException("broken") { };
+			public String writeValueAsString(Object value) throws com.fasterxml.jackson.core.JsonProcessingException {
+				throw new com.fasterxml.jackson.core.JsonProcessingException("broken") { };
 			}
 		};
 		JdbcTaskRepository repository =
 				new JdbcTaskRepository(mock(JdbcTemplate.class), failingMapper, new SchemaQualifiedTables(null));
 		PreparedStatement statement = mock(PreparedStatement.class);
 		Method method = JdbcTaskRepository.class.getDeclaredMethod(
-				"setJson", PreparedStatement.class, tools.jackson.databind.JsonNode.class);
+				"setJson", PreparedStatement.class, com.fasterxml.jackson.databind.JsonNode.class);
 		method.setAccessible(true);
 
 		assertThatThrownBy(() -> method.invoke(repository, statement, JsonNodeFactory.instance.objectNode()))

@@ -43,12 +43,12 @@
         <dependency>
             <groupId>ie.bitstep.mango</groupId>
             <artifactId>mango4j-logging-core</artifactId>
-            <version>${mango4j.version}</version>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>ie.bitstep.mango</groupId>
             <artifactId>mango4j-logging-core</artifactId>
-            <version>${mango4j.version}</version>
+            <version>${project.version}</version>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
@@ -95,7 +95,7 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>tools.jackson.core</groupId>
+            <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
         <dependency>
