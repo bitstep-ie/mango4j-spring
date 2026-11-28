@@ -25,7 +25,7 @@ Naming rule across both repositories: `mango4j-*` is plain Java, `mango4j-spring
 </dependency>
 ```
 
-See the [documentation](docs/index.md) for each module.
+See the [documentation](documentation/docs/index.md) for each module.
 
 ## Contributions
 
@@ -59,7 +59,7 @@ mango4j-spring/
   pom.xml                  reactor: builds everything
   mango4j-spring-parent/   Spring-specific config (Boot BOM), inherits from mango4j-parent
   mango4j-spring-<module>/ the modules
-  docs/                    documentation
+  documentation/           the MkDocs site (docs/ holds the pages)
 ```
 
 ## Licence

@@ -7,7 +7,7 @@ Run the test first (it writes each scenario's captured log output to target/scen
     python3 tools/generate_exception_logging_scenarios.py   (in mango4j-spring-logging)
 
 The report is written to EXCEPTION_LOGGING_SCENARIOS.md in the module and to the docs page
-docs/mango4j-spring/mango4j-spring-logging/scenarios.md,
+documentation/docs/logging/scenarios.md,
 or to the paths given as arguments. Each scenario's Setup is taken from the test fixtures.
 """
 import json, os, sys, xml.etree.ElementTree as ET
@@ -17,7 +17,7 @@ MOD = str(HERE.parent)                       # mango4j-spring-logging
 REPO = HERE.parents[1]                       # repository root
 OUTS = sys.argv[1:] or [
     f'{MOD}/EXCEPTION_LOGGING_SCENARIOS.md',
-    str(REPO / 'docs/mango4j-spring/mango4j-spring-logging/scenarios.md'),
+    str(REPO / 'documentation/docs/logging/scenarios.md'),
 ]
 D = {
  'singleMethod_default_logsMessageCauseAndStackTrace': ('', 'One ERROR entry, message `boom`. `reason` is `boom`; `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.'),

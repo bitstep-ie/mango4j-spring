@@ -56,7 +56,8 @@ jobs:
           python-version: 3.x
 
       - name: Install docs dependencies
-        run: pip install -r docs-requirements.txt
+        working-directory: documentation
+        run: pip install -r requirements.txt
 
       - name: Configure Git identity
         run: |
@@ -93,9 +94,11 @@ jobs:
         run: git fetch origin gh-pages:gh-pages || echo "No gh-pages branch yet"
 
       - name: Release Version Documentation Deploy
+        working-directory: documentation
         run: mike deploy "${TAG#v}" latest -u --push
 
       - name: Default latest on docs
+        working-directory: documentation
         run: mike set-default latest --allow-undefined --push
       
       - name: Set up JDK 25

@@ -1,7 +1,7 @@
-# 'documentation' label to any changes within the 'docs' folder or any subfolders
+# 'documentation' label to any changes within the 'documentation' folder or any subfolders
 documentation:
   - changed-files:
-      - any-glob-to-any-file: ['docs/**']
+      - any-glob-to-any-file: ['documentation/**']
 
 # 'enhancement' label to any changes within 'src' folders or any subfolders
 enhancement:

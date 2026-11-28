@@ -15,21 +15,21 @@
 <div align="center">
     <a href="https://github.com/bitstep-ie/mango4j-spring">
     <picture>
-        <source srcset="../docs/assets/mango-with-text-black.png" media="(prefers-color-scheme: light)">
-        <source srcset="../docs/assets/mango-with-text-white.png" media="(prefers-color-scheme: dark)">
-        <img src="../docs/assets/mango-with-text-black.png" alt="mango Logo">
+        <source srcset="../documentation/docs/assets/mango-with-text-black.png" media="(prefers-color-scheme: light)">
+        <source srcset="../documentation/docs/assets/mango-with-text-white.png" media="(prefers-color-scheme: dark)">
+        <img src="../documentation/docs/assets/mango-with-text-black.png" alt="mango Logo">
     </picture>
     </a>
     <h3 align="center">mango4j-spring-swarm</h3>
     <p align="center">
         Distributed PostgreSQL-backed, rate-limited task execution for Spring Boot applications.
         <br />
-        <a href="https://bitstep-ie.github.io/mango4j-spring/latest/mango4j-spring/mango4j-spring-swarm/" target="_blank"><strong>📚 Explore the Official Guide »</strong></a>
+        <a href="https://bitstep-ie.github.io/mango4j-spring/latest/swarm/" target="_blank"><strong>📚 Explore the Official Guide »</strong></a>
         <br />
         <br />
-        <a href="https://bitstep-ie.github.io/mango4j-spring/latest/mango4j-spring/mango4j-spring-swarm/guide/how-it-works/"><strong>How It Works</strong></a>
+        <a href="https://bitstep-ie.github.io/mango4j-spring/latest/swarm/guide/how-it-works/"><strong>How It Works</strong></a>
         &middot;
-        <a href="https://bitstep-ie.github.io/mango4j-spring/latest/mango4j-spring/mango4j-spring-swarm/guide/why-mango4j-swarm/"><strong>Why mango4j-spring-swarm?</strong></a>
+        <a href="https://bitstep-ie.github.io/mango4j-spring/latest/swarm/guide/why-mango4j-swarm/"><strong>Why mango4j-spring-swarm?</strong></a>
         &middot;
         <a href="examples/reference-email-app"><strong>Reference Email App</strong></a>
         <br />
@@ -678,12 +678,12 @@ A matching test migration and documentation copy are provided in:
 
 ```text
 src/test/resources/db/migration/V1__mango_swarm.sql
-../docs/mango4j-spring/mango4j-spring-swarm/schema/mango-swarm-schema.sql
+../documentation/docs/swarm/schema/mango-swarm-schema.sql
 ```
 
 These SQL files should match the sample app migration exactly.
 
-The schema is documented at [schema reference](https://bitstep-ie.github.io/mango4j-spring/latest/mango4j-spring/mango4j-spring-swarm/schema/schema/).
+The schema is documented at [schema reference](https://bitstep-ie.github.io/mango4j-spring/latest/swarm/schema/schema/).
 
 ***
 

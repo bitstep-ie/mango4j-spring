@@ -10,7 +10,7 @@
 <br>
 
 
-- [How It Works](mango4j-spring-swarm/guide/how-it-works.md)
-- [Why mango4j-spring-swarm?](mango4j-spring-swarm/guide/why-mango4j-swarm.md)
-- [Schema](mango4j-spring-swarm/schema/schema.md)
+- [How It Works](guide/how-it-works.md)
+- [Why mango4j-spring-swarm?](guide/why-mango4j-swarm.md)
+- [Schema](schema/schema.md)
 - [Reference Email App](https://github.com/bitstep-ie/mango4j-spring/tree/main/mango4j-spring-swarm/examples/reference-email-app)

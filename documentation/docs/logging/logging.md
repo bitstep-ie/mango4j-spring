@@ -27,10 +27,10 @@ implementation("ie.bitstep.mango:mango4j-spring-logging:1.0.0-SNAPSHOT")
 
 ## What next?
 
-* [Basic annotations](mango4j-spring-logging/annotations-basic.md): `@LoggableClass`, `@LoggableMethod` and its parameters
-* [Exception logging](mango4j-spring-logging/exception-logging.md): choosing what is logged when a method throws,
+* [Basic annotations](annotations-basic.md): `@LoggableClass`, `@LoggableMethod` and its parameters
+* [Exception logging](exception-logging.md): choosing what is logged when a method throws,
   and the structure of the output
-* [Custom configuration](mango4j-spring-logging/custom-config.md): the beans you can provide or override
-* [Web context populators](mango4j-spring-logging/webcontext-populators.md)
+* [Custom configuration](custom-config.md): the beans you can provide or override
+* [Web context populators](webcontext-populators.md)
 
 Happy coding!

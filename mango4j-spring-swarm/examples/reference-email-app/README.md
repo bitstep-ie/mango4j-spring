@@ -9,7 +9,7 @@ It also reports progress stages (for example `preparing`) and the library writes
 
 The swarm library does not ship a runtime migration. The application owns schema creation, table creation, and schema selection.
 
-The reference DDL is in `src/main/resources/db/migration/V1__mango_swarm.sql`. The repository root also keeps matching copies at `src/test/resources/db/migration/V1__mango_swarm.sql` and `docs/mango4j-spring/mango4j-spring-swarm/schema/mango-swarm-schema.sql`. The schema is documented at [schema reference](https://bitstep-ie.github.io/mango4j-spring/latest/mango4j-spring/mango4j-spring-swarm/schema/schema/).
+The reference DDL is in `src/main/resources/db/migration/V1__mango_swarm.sql`. The repository root also keeps matching copies at `src/test/resources/db/migration/V1__mango_swarm.sql` and `documentation/docs/swarm/schema/mango-swarm-schema.sql`. The schema is documented at [schema reference](https://bitstep-ie.github.io/mango4j-spring/latest/swarm/schema/schema/).
 
 This reference app does that in `application.yml`:
 

@@ -9,12 +9,12 @@ Code repository [*is available here*](https://github.com/bitstep-ie/mango4j-spri
 
 | Artifact | Purpose |
 |---|---|
-| `mango4j-spring-aop` | Spring AOP support classes, see [aop](mango4j-spring/mango4j-spring-aop.md) |
-| `mango4j-spring-logging` | Annotation-based logging, see [logging](mango4j-spring/mango4j-spring-logging.md) |
-| `mango4j-spring-data` | Spring Data helpers such as `OffsetLimitPageable`, see [data](mango4j-spring/mango4j-spring-data.md) |
-| `mango4j-spring-flowsink` | FlowSink integration for Spring, see [flowsink](mango4j-spring/mango4j-spring-flowsink.md) |
+| `mango4j-spring-aop` | Spring AOP support classes, see [aop](aop/aop.md) |
+| `mango4j-spring-logging` | Annotation-based logging, see [logging](logging/logging.md) |
+| `mango4j-spring-data` | Spring Data helpers such as `OffsetLimitPageable`, see [data](data/data.md) |
+| `mango4j-spring-flowsink` | FlowSink integration for Spring, see [flowsink](flowsink/flowsink.md) |
 | `mango4j-spring-flowsink-boot` | Spring Boot auto-configuration for FlowSink |
-| `mango4j-spring-swarm` | PostgreSQL-backed distributed task executor, see [swarm](mango4j-spring/mango4j-spring-swarm.md) |
+| `mango4j-spring-swarm` | PostgreSQL-backed distributed task executor, see [swarm](swarm/swarm.md) |
 
 ## Requirements
 
@@ -24,7 +24,7 @@ Code repository [*is available here*](https://github.com/bitstep-ie/mango4j-spri
 | Maven | 3.9 or later |
 | Spring Boot | 4.1 |
 
-The supported versions are also listed in [version compatibility](mango4j-spring/version-compatibility.md).
+The supported versions are also listed in [version compatibility](guide/version-compatibility.md).
 
 ## Component detection
 

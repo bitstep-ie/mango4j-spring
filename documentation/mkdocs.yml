@@ -1,0 +1,85 @@
+site_name: "mango4j-spring"
+site_description: Spring Boot support libraries built on mango4j
+site_url: https://bitstep-ie.github.io/mango4j-spring/
+repo_url: https://github.com/bitstep-ie/mango4j-spring
+repo_name: bitstep-ie/mango4j-spring
+edit_uri: edit/main/documentation/docs/
+docs_dir: ./docs
+
+
+theme:
+  name: material
+  logo: assets/mango-black.png
+  features:
+    - navigation.top
+    - navigation.tabs
+    - navigation.sections
+    - navigation.instant
+    - content.code.annotate
+    - content.code.copy
+    - content.tabs.link
+    - search.suggest
+  palette:
+    - scheme: default
+      primary: orange
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+      code: github           # light mode code block style
+    - scheme: slate
+      primary: orange
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+      code: monokai
+
+extra:
+  favicon: assets/favicon.ico
+  version:
+    provider: mike
+    default: latest
+
+nav:
+  - Home: index.md
+  - Logging:
+      - Overview: logging/logging.md
+      - Basic annotations: logging/annotations-basic.md
+      - Exception logging: logging/exception-logging.md
+      - Exception logging scenarios: logging/scenarios.md
+      - Custom config: logging/custom-config.md
+      - Web context populators: logging/webcontext-populators.md
+  - AOP: aop/aop.md
+  - Data: data/data.md
+  - FlowSink: flowsink/flowsink.md
+  - Swarm:
+      - Overview: swarm/swarm.md
+      - How it works: swarm/guide/how-it-works.md
+      - Why swarm: swarm/guide/why-mango4j-swarm.md
+      - API reference: swarm/api/reference.md
+      - Schema: swarm/schema/schema.md
+  - Guide:
+      - Version compatibility: guide/version-compatibility.md
+      - Change log: guide/changelog.md
+
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - admonition
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      guess_lang: false
+      linenums: true
+  - tables
+  - footnotes
+  - def_list
+  - attr_list
+  - md_in_html
+  - pymdownx.blocks.caption
