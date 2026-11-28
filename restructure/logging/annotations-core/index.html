@@ -1,0 +1,1756 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Spring Boot support libraries built on mango4j">
+      
+      
+      
+        <link rel="canonical" href="https://bitstep-ie.github.io/mango4j-spring/restructure/logging/annotations-core/">
+      
+      
+        <link rel="prev" href="../logging/">
+      
+      
+        <link rel="next" href="../log-projections/">
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.5.50">
+    
+    
+      
+        <title>Core annotations - mango4j-spring</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.a40c8224.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="orange" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#mango4j-spring-logging-core-annotations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="mango4j-spring" class="md-header__button md-logo" aria-label="mango4j-spring" data-md-component="logo">
+      
+  <img src="../../assets/mango-black.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            mango4j-spring
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Core annotations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="orange" data-md-color-accent="amber"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="orange" data-md-color-accent="deep-orange"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/bitstep-ie/mango4j-spring" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bitstep-ie/mango4j-spring
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../logging/" class="md-tabs__link">
+          
+  
+  Logging
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../aop/aop/" class="md-tabs__link">
+        
+  
+    
+  
+  AOP
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../data/data/" class="md-tabs__link">
+        
+  
+    
+  
+  Data
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../flowsink/flowsink/" class="md-tabs__link">
+        
+  
+    
+  
+  FlowSink
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../swarm/swarm/" class="md-tabs__link">
+          
+  
+  Swarm
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../guide/version-compatibility/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="mango4j-spring" class="md-nav__button md-logo" aria-label="mango4j-spring" data-md-component="logo">
+      
+  <img src="../../assets/mango-black.png" alt="logo">
+
+    </a>
+    mango4j-spring
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/bitstep-ie/mango4j-spring" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"/></svg>
+  </div>
+  <div class="md-source__repository">
+    bitstep-ie/mango4j-spring
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  <span class="md-ellipsis">
+    Logging
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Logging
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../logging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  <span class="md-ellipsis">
+    Core annotations
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  <span class="md-ellipsis">
+    Core annotations
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#annotations-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      Annotations at a glance
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annotate-loggable-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Annotate loggable classes
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annotate-loggable-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      Annotate loggable methods
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Annotate loggable methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loggablemethod-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      LoggableMethod parameters
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      Examples
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-logged-method-contains" class="md-nav__link">
+    <span class="md-ellipsis">
+      What a logged method contains
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging-parameters-loggableparam" class="md-nav__link">
+    <span class="md-ellipsis">
+      Logging parameters: @LoggableParam
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging-objects-loggableclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      Logging objects: @LoggableClass
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-fields-loggablefield" class="md-nav__link">
+    <span class="md-ellipsis">
+      Choosing fields: @LoggableField
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#views-loggableview-and-loggablefieldview" class="md-nav__link">
+    <span class="md-ellipsis">
+      Views: LoggableView and @LoggableFieldView
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#masking-and-converting-mask-and-converter" class="md-nav__link">
+    <span class="md-ellipsis">
+      Masking and converting: @Mask and @Converter
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-level-of-an-exception-loggablelevel" class="md-nav__link">
+    <span class="md-ellipsis">
+      Log level of an exception: @LoggableLevel
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-source-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      The source node
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#customisation-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      Customisation &amp; Configuration
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../log-projections/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Log projections
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exception-logging/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Exception logging
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scenarios/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Exception logging scenarios
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom-config/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Custom config
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../webcontext-populators/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Web context populators
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../aop/aop/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    AOP
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data/data/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Data
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../flowsink/flowsink/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    FlowSink
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Swarm
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Swarm
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../swarm/swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Overview
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../swarm/guide/how-it-works/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    How it works
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../swarm/guide/why-mango4j-swarm/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Why swarm
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../swarm/api/reference/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    API reference
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../swarm/schema/schema/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Schema
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Guide
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Guide
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/version-compatibility/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Version compatibility
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/changelog/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Change log
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#annotations-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      Annotations at a glance
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annotate-loggable-classes" class="md-nav__link">
+    <span class="md-ellipsis">
+      Annotate loggable classes
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annotate-loggable-methods" class="md-nav__link">
+    <span class="md-ellipsis">
+      Annotate loggable methods
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Annotate loggable methods">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loggablemethod-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      LoggableMethod parameters
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#examples" class="md-nav__link">
+    <span class="md-ellipsis">
+      Examples
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-a-logged-method-contains" class="md-nav__link">
+    <span class="md-ellipsis">
+      What a logged method contains
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging-parameters-loggableparam" class="md-nav__link">
+    <span class="md-ellipsis">
+      Logging parameters: @LoggableParam
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#logging-objects-loggableclass" class="md-nav__link">
+    <span class="md-ellipsis">
+      Logging objects: @LoggableClass
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-fields-loggablefield" class="md-nav__link">
+    <span class="md-ellipsis">
+      Choosing fields: @LoggableField
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#views-loggableview-and-loggablefieldview" class="md-nav__link">
+    <span class="md-ellipsis">
+      Views: LoggableView and @LoggableFieldView
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#masking-and-converting-mask-and-converter" class="md-nav__link">
+    <span class="md-ellipsis">
+      Masking and converting: @Mask and @Converter
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-level-of-an-exception-loggablelevel" class="md-nav__link">
+    <span class="md-ellipsis">
+      Log level of an exception: @LoggableLevel
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-source-node" class="md-nav__link">
+    <span class="md-ellipsis">
+      The source node
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#customisation-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      Customisation &amp; Configuration
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="mango4j-spring-logging-core-annotations">mango4j-spring-logging - Core Annotations<a class="headerlink" href="#mango4j-spring-logging-core-annotations" title="Permanent link">&para;</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Spring AOP</p>
+<p>This framework relies on Spring AOP, therefore any method calls need to cross service boundaries or be called via a
+<code>WithAOP&lt;&gt;proxy()</code> in order to be intercepted by Spring AOP.</p>
+</div>
+<h2 id="annotations-at-a-glance">Annotations at a glance<a class="headerlink" href="#annotations-at-a-glance" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>On</th>
+<th>What it changes in the log</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#annotate-loggable-methods"><code>@LoggableMethod</code></a></td>
+<td>method</td>
+<td>Logs the call: <code>source</code>, <code>params</code>, <code>called</code>, <code>responsetime</code>, and optionally <code>response</code>. Controls correlation tracking and exception output.</td>
+</tr>
+<tr>
+<td><a href="#logging-parameters-loggableparam"><code>@LoggableParam</code></a></td>
+<td>parameter</td>
+<td>Adds the argument to <code>params</code> under a name. Without it an argument is not logged.</td>
+</tr>
+<tr>
+<td><a href="#logging-objects-loggableclass"><code>@LoggableClass</code></a></td>
+<td>class</td>
+<td>Makes instances of the class loggable as a JSON object of their fields.</td>
+</tr>
+<tr>
+<td><a href="../log-projections/"><code>LogProjection</code></a></td>
+<td>a bean</td>
+<td>Describes how to log a class you cannot annotate, such as a JPA entity or a library type.</td>
+</tr>
+<tr>
+<td><a href="#choosing-fields-loggablefield"><code>@LoggableField</code></a></td>
+<td>field, getter</td>
+<td>Includes the field, and sets its name, truncation and view.</td>
+</tr>
+<tr>
+<td><a href="#views-loggableview-and-loggablefieldview"><code>@LoggableFieldView</code></a></td>
+<td>field</td>
+<td>Puts the field in the named views.</td>
+</tr>
+<tr>
+<td><a href="#masking-and-converting-mask-and-converter"><code>@Mask</code></a></td>
+<td>field, parameter</td>
+<td>Masks the value.</td>
+</tr>
+<tr>
+<td><a href="#masking-and-converting-mask-and-converter"><code>@Converter</code></a></td>
+<td>field, parameter</td>
+<td>Replaces the value with a converted one.</td>
+</tr>
+<tr>
+<td><a href="#log-level-of-an-exception-loggablelevel"><code>@LoggableLevel</code></a></td>
+<td>exception class</td>
+<td>Sets the log level used when that exception is logged.</td>
+</tr>
+<tr>
+<td><a href="../exception-logging/"><code>@OnException</code></a></td>
+<td>method</td>
+<td>What to log for particular exception types.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="annotate-loggable-classes">Annotate loggable classes<a class="headerlink" href="#annotate-loggable-classes" title="Permanent link">&para;</a></h2>
+<p>A class annotated <code>@LoggableClass</code> can be logged as a JSON object. See <a href="#logging-objects-loggableclass">logging objects</a> for
+which fields are included. For a class you cannot annotate, see <a href="../log-projections/">log projections</a>.</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-0-1">1</a></span>
+<span class="normal"><a href="#__codelineno-0-2">2</a></span>
+<span class="normal"><a href="#__codelineno-0-3">3</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="nd">@Service</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2"></a><span class="nd">@LoggableClass</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">FunService</span><span class="w"> </span><span class="p">{</span>
+</code></pre></div></td></tr></table></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This works on any Java class.</p>
+</div>
+<h2 id="annotate-loggable-methods">Annotate loggable methods<a class="headerlink" href="#annotate-loggable-methods" title="Permanent link">&para;</a></h2>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-1-1">1</a></span>
+<span class="normal"><a href="#__codelineno-1-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1"></a><span class="nd">@LoggableMethod</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">funMethod</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</code></pre></div></td></tr></table></div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This works on any type of method with the exception of private methods.</p>
+</div>
+<h3 id="loggablemethod-parameters">LoggableMethod parameters<a class="headerlink" href="#loggablemethod-parameters" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>isolated, default false</p>
+<p>Causes a log message on return from this method even if it's nested inside an existing @LoggableMethod</p>
+</li>
+<li>
+<p>tracking, default TrackingType.TRACK</p>
+<ul>
+<li>TRACK, Track the flow by keeping the current tracking cookie (correlation id)</li>
+<li>DONT_TRACK, Don't track the flow (clear the correlation id)</li>
+<li>SPLIT, Split from the flow (new correlation id)</li>
+<li>TRAIL, Create a trail from the flow to a new flow (previous correlation id + new correlation id)</li>
+</ul>
+</li>
+<li>
+<p>logReturn, default false</p>
+<p>If set to true will log the response from the method</p>
+</li>
+<li>
+<p>logException, default <code>{ CLASS_NAME, MESSAGE, CAUSE, EXCEPTION, STACK_TRACE }</code></p>
+<p>What to log when this method throws, as an array of <code>ExceptionDetail</code> values. <code>{}</code> logs nothing about the
+exception. <code>@OnException</code> and global rules can override it per exception type. See
+<a href="../exception-logging/">exception logging</a> for the values, the output, and how an exception is logged once, at the
+method that threw it.</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1">1</a></span>
+<span class="normal"><a href="#__codelineno-2-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1"></a><span class="nd">@LoggableMethod</span><span class="p">(</span><span class="n">logException</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ExceptionDetail</span><span class="p">.</span><span class="na">CLASS_NAME</span><span class="w"> </span><span class="p">})</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2"></a><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">funMethodThatThrows</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</code></pre></div></td></tr></table></div>
+<div class="admonition warning">
+<p class="admonition-title">Changed from a boolean</p>
+<p><code>logException = true</code> and <code>logException = false</code> no longer compile. See
+<a href="../exception-logging/#moving-from-the-boolean">moving from the boolean</a>.</p>
+</div>
+</li>
+<li>
+<p>forceErrorOnException default false</p>
+<p>If set to true will force log level to ERROR</p>
+</li>
+</ul>
+<h3 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h3>
+<p>Logs the response from the method:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-3-1">1</a></span>
+<span class="normal"><a href="#__codelineno-3-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1"></a><span class="nd">@LoggableMethod</span><span class="p">(</span><span class="n">logReturn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2"></a><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">funMethodWithReturn</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</code></pre></div></td></tr></table></div>
+<p>Loggable parameters into methods:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-4-1">1</a></span>
+<span class="normal"><a href="#__codelineno-4-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1"></a><span class="nd">@LoggableMethod</span><span class="p">(</span><span class="n">logReturn</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2"></a><span class="kd">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">funMethodWithParametersAndResponse</span><span class="p">(</span><span class="nd">@LoggableParam</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"hiParam"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">serviceParam</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+</code></pre></div></td></tr></table></div>
+<h3 id="what-a-logged-method-contains">What a logged method contains<a class="headerlink" href="#what-a-logged-method-contains" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Present when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td>Always. See <a href="#the-source-node">the <code>source</code> node</a>.</td>
+</tr>
+<tr>
+<td><code>params</code></td>
+<td>The method has at least one <a href="#logging-parameters-loggableparam"><code>@LoggableParam</code></a>.</td>
+</tr>
+<tr>
+<td><code>called</code></td>
+<td>The method called other <code>@LoggableMethod</code>s that were logged under it. They are nested here, each with its own <code>source</code>.</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td><code>logReturn = true</code> and the method returned a non-null value. A <code>ResponseEntity</code> or other <code>HttpEntity</code> is unwrapped to its body.</td>
+</tr>
+<tr>
+<td><code>responsestatus</code></td>
+<td><code>logReturn = true</code> and the method returned a <code>ResponseEntity</code>: the HTTP status code, as a string.</td>
+</tr>
+<tr>
+<td><code>exception</code>, <code>stacktrace</code></td>
+<td>The method threw and <code>logException</code> asks for them. See <a href="../exception-logging/">exception logging</a>.</td>
+</tr>
+<tr>
+<td><code>responsetime</code></td>
+<td>Always. Milliseconds the call took.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="logging-parameters-loggableparam">Logging parameters: <code>@LoggableParam</code><a class="headerlink" href="#logging-parameters-loggableparam" title="Permanent link">&para;</a></h2>
+<p>A parameter is only logged when it carries <code>@LoggableParam</code>. The arguments of the call appear under <code>params</code>:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-5-1">1</a></span>
+<span class="normal"><a href="#__codelineno-5-2">2</a></span>
+<span class="normal"><a href="#__codelineno-5-3">3</a></span>
+<span class="normal"><a href="#__codelineno-5-4">4</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="nd">@LoggableMethod</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="kd">public</span><span class="w"> </span><span class="n">Order</span><span class="w"> </span><span class="nf">place</span><span class="p">(</span><span class="nd">@LoggableParam</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"customer"</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">customerId</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3"></a><span class="w">                   </span><span class="nd">@LoggableParam</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"notes"</span><span class="p">,</span><span class="w"> </span><span class="n">truncateLen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">20</span><span class="p">)</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">notes</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4"></a><span class="w">                   </span><span class="n">String</span><span class="w"> </span><span class="n">internalToken</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">         </span><span class="c1">// not logged</span>
+</code></pre></div></td></tr></table></div>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-6-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1"></a><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"customer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"C-1001"</span><span class="p">,</span><span class="w"> </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Leave at the front d..."</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>none (required)</td>
+<td>The key under <code>params</code>. If it is empty the parameter's own name is used, which is the real name only when the code is compiled with <code>-parameters</code>, and <code>arg0</code>, <code>arg1</code>, ... otherwise.</td>
+</tr>
+<tr>
+<td><code>truncateLen</code></td>
+<td><code>0</code> (off)</td>
+<td>Shortens the value to at most this many characters, ending in <code>...</code>. A collection is truncated item by item, and a <code>byte[]</code> is Base64 encoded first.</td>
+</tr>
+<tr>
+<td><code>view</code></td>
+<td><code>ALL</code></td>
+<td>How an object argument is rendered. See <a href="#views-loggableview-and-loggablefieldview">views</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><code>@Mask</code> and <code>@Converter</code> can sit on the same parameter. See <a href="#masking-and-converting-mask-and-converter">masking and converting</a>.</p>
+<h2 id="logging-objects-loggableclass">Logging objects: <code>@LoggableClass</code><a class="headerlink" href="#logging-objects-loggableclass" title="Permanent link">&para;</a></h2>
+<p>An argument or return value is logged as a JSON object of its fields when its class is annotated <code>@LoggableClass</code>.
+Without the annotation the value is logged as it is, by its own conversion (<code>toString</code> for most types).</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-7-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-7-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-7-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-7-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-7-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-7-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-7-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-7-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-7-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-7-10">10</a></span>
+<span class="normal"><a href="#__codelineno-7-11">11</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1"></a><span class="nd">@LoggableClass</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Order</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4"></a><span class="w">    </span><span class="nd">@LoggableField</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7"></a><span class="w">    </span><span class="nd">@LoggableField</span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"total"</span><span class="p">,</span><span class="w"> </span><span class="n">truncateLen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="p">)</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">totalDescription</span><span class="p">;</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9"></a>
+<a id="__codelineno-7-10" name="__codelineno-7-10"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">internalNote</span><span class="p">;</span><span class="w">        </span><span class="c1">// not logged</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11"></a><span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-8-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"O-77"</span><span class="p">,</span><span class="w"> </span><span class="nt">"total"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EUR 120.00..."</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+<table>
+<thead>
+<tr>
+<th><code>style</code></th>
+<th>Fields logged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DEFAULT</code></td>
+<td>Only those annotated <code>@LoggableField</code>.</td>
+</tr>
+<tr>
+<td><code>ALL</code></td>
+<td>Every non-static field, plus any <code>@LoggableField</code> getter. <code>@LoggableField</code> still customises the ones it is on.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Superclass fields are included too, when the superclass is also <code>@LoggableClass</code>.</li>
+<li>A field whose value is itself a <code>@LoggableClass</code> is logged as a nested object. Collections and maps of them are
+  converted element by element.</li>
+<li>A field whose value is <code>null</code> is left out of the object.</li>
+<li>A getter can be annotated instead of a field: <code>@LoggableField</code> on <code>getTotal()</code> logs the property <code>total</code>. A getter
+  is only logged when it is annotated, even with <code>style = ALL</code>.</li>
+<li>An exception class annotated <code>@LoggableClass</code> logs its fields under <code>exception</code> when <code>EXCEPTION</code> is selected. See
+  <a href="../exception-logging/">exception logging</a>.</li>
+</ul>
+<h2 id="choosing-fields-loggablefield">Choosing fields: <code>@LoggableField</code><a class="headerlink" href="#choosing-fields-loggablefield" title="Permanent link">&para;</a></h2>
+<p><code>@LoggableField</code> includes a field (or getter) and adjusts how it is logged:</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>the field name</td>
+<td>The key in the JSON object. When empty, a non-empty Jackson <code>@JsonProperty</code> value is used, then the Java field name.</td>
+</tr>
+<tr>
+<td><code>truncateLen</code></td>
+<td><code>0</code> (off)</td>
+<td>Shortens the value as for <code>@LoggableParam</code>.</td>
+</tr>
+<tr>
+<td><code>view</code></td>
+<td><code>ALL</code></td>
+<td>How the field's value is rendered when it is itself an object. See below.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="views-loggableview-and-loggablefieldview">Views: <code>LoggableView</code> and <code>@LoggableFieldView</code><a class="headerlink" href="#views-loggableview-and-loggablefieldview" title="Permanent link">&para;</a></h2>
+<p>A view lets the same class be logged as a small summary in one place and in full in another.</p>
+<table>
+<thead>
+<tr>
+<th><code>LoggableView</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ALL</code></td>
+<td>Everything: all the logged fields. The default.</td>
+</tr>
+<tr>
+<td><code>ID</code></td>
+<td>Only <code>{"id": ...}</code>. The value's class must implement <code>Identifiable</code>, otherwise the log carries a message saying so instead.</td>
+</tr>
+<tr>
+<td><code>KEY</code>, <code>STATUS</code></td>
+<td>Only the fields that are tagged with that view.</td>
+</tr>
+</tbody>
+</table>
+<p>You choose the view where the object is <em>referenced</em>, with <code>view</code> on <code>@LoggableParam</code> or <code>@LoggableField</code>. You tag
+which fields of the referenced class belong to each view with <code>@LoggableFieldView</code>:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-9-1"> 1</a></span>
+<span class="normal"><a href="#__codelineno-9-2"> 2</a></span>
+<span class="normal"><a href="#__codelineno-9-3"> 3</a></span>
+<span class="normal"><a href="#__codelineno-9-4"> 4</a></span>
+<span class="normal"><a href="#__codelineno-9-5"> 5</a></span>
+<span class="normal"><a href="#__codelineno-9-6"> 6</a></span>
+<span class="normal"><a href="#__codelineno-9-7"> 7</a></span>
+<span class="normal"><a href="#__codelineno-9-8"> 8</a></span>
+<span class="normal"><a href="#__codelineno-9-9"> 9</a></span>
+<span class="normal"><a href="#__codelineno-9-10">10</a></span>
+<span class="normal"><a href="#__codelineno-9-11">11</a></span>
+<span class="normal"><a href="#__codelineno-9-12">12</a></span>
+<span class="normal"><a href="#__codelineno-9-13">13</a></span>
+<span class="normal"><a href="#__codelineno-9-14">14</a></span>
+<span class="normal"><a href="#__codelineno-9-15">15</a></span>
+<span class="normal"><a href="#__codelineno-9-16">16</a></span>
+<span class="normal"><a href="#__codelineno-9-17">17</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1"></a><span class="nd">@LoggableClass</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Customer</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4"></a><span class="w">    </span><span class="nd">@LoggableField</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5"></a><span class="w">    </span><span class="nd">@LoggableFieldView</span><span class="p">(</span><span class="n">LoggableView</span><span class="p">.</span><span class="na">KEY</span><span class="p">)</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">reference</span><span class="p">;</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7"></a>
+<a id="__codelineno-9-8" name="__codelineno-9-8"></a><span class="w">    </span><span class="nd">@LoggableField</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">;</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10"></a><span class="p">}</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11"></a>
+<a id="__codelineno-9-12" name="__codelineno-9-12"></a><span class="nd">@LoggableClass</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Order</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14"></a>
+<a id="__codelineno-9-15" name="__codelineno-9-15"></a><span class="w">    </span><span class="nd">@LoggableField</span><span class="p">(</span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">LoggableView</span><span class="p">.</span><span class="na">KEY</span><span class="p">)</span><span class="w">     </span><span class="c1">// log the customer's KEY fields only</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16"></a><span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">Customer</span><span class="w"> </span><span class="n">customer</span><span class="p">;</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17"></a><span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-10-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"customer"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"reference"</span><span class="p">:</span><span class="w"> </span><span class="s2">"C-1001"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+<p><code>@LoggableFieldView</code> takes one or several views, and a field is always in <code>ALL</code>.</p>
+<h2 id="masking-and-converting-mask-and-converter">Masking and converting: <code>@Mask</code> and <code>@Converter</code><a class="headerlink" href="#masking-and-converting-mask-and-converter" title="Permanent link">&para;</a></h2>
+<p>Both go on a parameter that has <code>@LoggableParam</code>, or on a field that has <code>@LoggableField</code>.</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-11-1">1</a></span>
+<span class="normal"><a href="#__codelineno-11-2">2</a></span>
+<span class="normal"><a href="#__codelineno-11-3">3</a></span>
+<span class="normal"><a href="#__codelineno-11-4">4</a></span>
+<span class="normal"><a href="#__codelineno-11-5">5</a></span>
+<span class="normal"><a href="#__codelineno-11-6">6</a></span>
+<span class="normal"><a href="#__codelineno-11-7">7</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1"></a><span class="nd">@LoggableField</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2"></a><span class="nd">@Mask</span><span class="p">(</span><span class="n">masker</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PanMasker</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3"></a><span class="kd">private</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">cardNumber</span><span class="p">;</span>
+<a id="__codelineno-11-4" name="__codelineno-11-4"></a>
+<a id="__codelineno-11-5" name="__codelineno-11-5"></a><span class="nd">@LoggableField</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6"></a><span class="nd">@Converter</span><span class="p">(</span><span class="n">converter</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">CollectionToSize</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7"></a><span class="kd">private</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">Item</span><span class="o">&gt;</span><span class="w"> </span><span class="n">items</span><span class="p">;</span><span class="w">                </span><span class="c1">// logged as its size</span>
+</code></pre></div></td></tr></table></div>
+<ul>
+<li><code>@Mask</code> takes a <code>Masker</code>. <code>mango4j-utils</code> supplies <code>PanMasker</code>, <code>IdMasker</code>, <code>FullMasker</code> and list variants.</li>
+<li><code>@Converter</code> takes a <code>UnaryOperator&lt;Object&gt;</code>. <code>CollectionToSize</code> is provided.</li>
+</ul>
+<p>Only one of these transforms applies to a value. The order is: mask, then convert, then truncate, then view. If a
+value has a <code>@Mask</code> and also a <code>truncateLen</code>, it is masked and the <code>truncateLen</code> is not used.</p>
+<h2 id="log-level-of-an-exception-loggablelevel">Log level of an exception: <code>@LoggableLevel</code><a class="headerlink" href="#log-level-of-an-exception-loggablelevel" title="Permanent link">&para;</a></h2>
+<p>The default level for an exception is <code>ERROR</code> for a <code>RuntimeException</code>, <code>WARN</code> for a checked exception, and <code>INFO</code>
+for common request validation failures. Annotate an exception class to choose its own:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-12-1">1</a></span>
+<span class="normal"><a href="#__codelineno-12-2">2</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1"></a><span class="nd">@LoggableLevel</span><span class="p">(</span><span class="n">level</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Level</span><span class="p">.</span><span class="na">INFO</span><span class="p">)</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2"></a><span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">CardDeclinedException</span><span class="w"> </span><span class="kd">extends</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+<p>It is read from the exception's class, including its superclasses. <code>@LoggableMethod(forceErrorOnException = true)</code>
+takes precedence and always logs at <code>ERROR</code>. A custom <a href="../custom-config/"><code>ExceptionLogLevelStrategy</code></a> replaces both.</p>
+<h2 id="the-source-node">The <code>source</code> node<a class="headerlink" href="#the-source-node" title="Permanent link">&para;</a></h2>
+<p>Every log entry, and every nested call in <code>called</code>, says where it comes from in a <code>source</code> node:</p>
+<div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-13-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1"></a><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"package"</span><span class="p">:</span><span class="w"> </span><span class="s2">"com.acme.orders"</span><span class="p">,</span><span class="w"> </span><span class="nt">"class"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OrderService"</span><span class="p">,</span><span class="w"> </span><span class="nt">"method"</span><span class="p">:</span><span class="w"> </span><span class="s2">"place"</span><span class="p">,</span><span class="w"> </span><span class="nt">"line"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div></td></tr></table></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>package</code></td>
+<td>The package of the class that declares the method. Left out for a class in the default package.</td>
+</tr>
+<tr>
+<td><code>class</code></td>
+<td>The class that declares the method, without its package. For an inherited method it is the superclass that declares it, and for an interface call it is the implementation, so it names the code that really runs. A nested class is written <code>Outer$Inner</code>.</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>The method name.</td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td>The first line of the method, from the line numbers the compiler recorded in the class file. Left out when the class was compiled without line numbers (<code>-g:none</code>) or its bytes cannot be read.</td>
+</tr>
+</tbody>
+</table>
+<p><code>line</code> helps when the version of a library on the classpath is not the one you think it is: the number moves when the
+code above the method changes, so a log whose <code>line</code> does not match your source points at a different build. Stack
+trace frames carry their own <code>line</code>, for the line that threw.</p>
+<div class="admonition note">
+<p class="admonition-title">Changed from <code>method</code></p>
+<p>Earlier output had a flat <code>"method": "OrderService.place"</code>, with the simple class name and no package. It is
+replaced by this node.</p>
+</div>
+<h2 id="customisation-configuration">Customisation &amp; Configuration<a class="headerlink" href="#customisation-configuration" title="Permanent link">&para;</a></h2>
+<p>See <a href="../custom-config/">custom configuration</a> for the beans you can provide or override: the logger adapter, the
+exception log level, and the exception detail rules.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../..", "features": ["navigation.top", "navigation.tabs", "navigation.sections", "navigation.instant", "content.code.annotate", "content.code.copy", "content.tabs.link", "search.suggest"], "search": "../../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.60a45f97.min.js"></script>
+      
+    
+  </body>
+</html>

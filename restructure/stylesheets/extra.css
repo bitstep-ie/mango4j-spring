@@ -1,0 +1,7 @@
+/* Keep annotation and class names in a table's header and first column on one line. */
+.md-typeset table:not([class]) th code,
+.md-typeset table:not([class]) th a,
+.md-typeset table:not([class]) td:first-child code,
+.md-typeset table:not([class]) td:first-child a {
+  white-space: nowrap;
+}
