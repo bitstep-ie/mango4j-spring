@@ -1,5 +1,6 @@
 package ie.bitstep.mango.spring.logging.internal;
 
+import ie.bitstep.mango.spring.logging.SourceLines;
 import ie.bitstep.mango.logging.LogUtils;
 import ie.bitstep.mango.spring.logging.SpringLogUtils;
 
@@ -290,10 +291,10 @@ class DummyAspectDelegateTest {
 			);
 
 			// then
-			assertThat(logExitOrExceptionCaptured).startsWith(
+			assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 				"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 					"\"correlationid\":\"TID55\"," +
-					"\"method\":\"TestController." + methodName + "\"," +
+					"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"" + methodName + "\"}," +
 					"\"params\":{" +
 					"\"p1\":{\"lname\":\"val1\"}," +     // param object content logged immutably
 					"\"accId\":\"" + acctId + "\"," +        // param value masked
@@ -476,10 +477,10 @@ class DummyAspectDelegateTest {
 		aspectLoggerDelegate.interceptLoggableMethod(controllerJoinPoint);
 
 		// then
-		assertThat(logExitOrExceptionCaptured).startsWith(
+		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestController.performNoAnnotatedParams\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"performNoAnnotatedParams\"}," +
 				"\"responsetime\":");                    // method run duration in ms
 	}
 
@@ -506,8 +507,8 @@ class DummyAspectDelegateTest {
 		aspectLoggerDelegate.interceptLoggableMethod(controllerJoinPoint);
 
 		// then
-		assertThat(logExitOrExceptionCaptured).startsWith(
-			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\",\"method\":\"TestController.performAnnotatedParamsNoNamesNotNull\",\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"1234567890\",\"list\":[\"ONE\",\"TWO\",\"THREE\"]},\"responsetime\"");                    // method run duration in ms
+		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
+			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\",\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"performAnnotatedParamsNoNamesNotNull\"},\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"1234567890\",\"list\":[\"ONE\",\"TWO\",\"THREE\"]},\"responsetime\"");                    // method run duration in ms
 	}
 
 	@Test
@@ -587,10 +588,10 @@ class DummyAspectDelegateTest {
 		aspectLoggerDelegate.interceptLoggableMethod(controllerJoinPoint);
 
 		// then
-		assertThat(logExitOrExceptionCaptured).startsWith(
+		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestChildController.perform\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
 				"\"params\":{" +
 				"\"p1\":{\"lname\":\"val1\"}," +     // param object content logged immutably
 				"\"accId\":\"12345*****\"," +        // param value masked
@@ -627,10 +628,10 @@ class DummyAspectDelegateTest {
 
 		// then
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
-		assertThat(logExitOrExceptionCaptured).startsWith(
+		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestController.perform\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
 				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
 				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
@@ -667,10 +668,10 @@ class DummyAspectDelegateTest {
 
 		// then
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
-		assertThat(logExitOrExceptionCaptured).startsWith(
+		assertThat(SourceLines.strip(logExitOrExceptionCaptured)).startsWith(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestController.perform\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DummyAspectDelegateTest$TestController\",\"method\":\"perform\"}," +
 				"\"params\":{\"p1\":{\"lname\":\"val1\"},\"accId\":\"12345*****\",\"list\":3}," +
 				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +

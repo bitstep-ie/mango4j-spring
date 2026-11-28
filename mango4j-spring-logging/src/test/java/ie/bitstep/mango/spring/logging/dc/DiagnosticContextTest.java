@@ -1,5 +1,6 @@
 package ie.bitstep.mango.spring.logging.dc;
 
+import ie.bitstep.mango.spring.logging.SourceLines;
 import ie.bitstep.mango.logging.LogUtils;
 
 import tools.jackson.databind.ObjectMapper;
@@ -435,9 +436,9 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"key1\":\"val1\"}");
 	}
 
@@ -476,14 +477,14 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = LogContext.toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"rootKey\":\"rootVal\",\"rootCars\":[\"BMW\",\"Mercedes\",\"Porsche\"]," +
 				"\"rootColours\":[{\"Red\":\"100\",\"Yellow\":\"50\"}]," +
 				"\"rootManufacturers\":{\"BMW\":\"520d\",\"Mercedes\":\"e220d\"}," +
 				"\"rootX\":{\"y\":\"z\"}," +
-				"\"called\":[{\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"called\":[{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"currentKey\":\"currentVal\"," +
 				"\"cars\":[\"Mercedes\",\"Porsche\"]," +
 				"\"colours\":[{\"Red\":\"100\",\"Yellow\":\"50\"}]," +
@@ -505,9 +506,9 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"mapName\":{\"key1\":\"val1\",\"key2\":\"val2\"}}");
 	}
 
@@ -523,9 +524,9 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"mapName\":{\"key1\":\"val1\",\"key2\":\"val2\"}}");
 	}
 
@@ -542,9 +543,9 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"listName\":[\"val1\",\"val2\"]}");
 	}
 
@@ -561,8 +562,8 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
-			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\",\"method\":\"TestUtils.fakeLoggable\"," +
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
+			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\",\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"listName\":[\"A\",\"B\",\"C\",\"D\",\"W\",\"X\",\"Y\",\"Z\"]}");
 	}
 
@@ -577,9 +578,9 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"heroes\":{\"batman\":\"yes\"}}");
 	}
 
@@ -645,12 +646,12 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\"," +
 				"\"correlationid\":\"TID22\"," +           // logged before the method
 				"\"url\":\"URL33\"," +
 				"\"requestorid\":\"requestor3\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"}");
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}}");
 	}
 
 	@Test
@@ -682,9 +683,9 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}," +
 				"\"splunkTimeMs\":45}");   // logged at the end
 	}
 
@@ -719,11 +720,11 @@ class DiagnosticContextTest {
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"DiagnosticContextTest.push_whenRoot\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.dc.DiagnosticContextTest\",\"method\":\"push_whenRoot\"}," +
 				"\"called\":[" +
-				"{\"method\":\"DiagnosticContextTest.push_whenFirstChild\"," +
+				"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.dc.DiagnosticContextTest\",\"method\":\"push_whenFirstChild\"}," +
 				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +     // exception goes into the current method
 				"\"stacktrace\":" + jsonStackTrace + "}]}");
 
@@ -780,11 +781,11 @@ class DiagnosticContextTest {
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"DiagnosticContextTest.push_whenRoot\"," +
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.dc.DiagnosticContextTest\",\"method\":\"push_whenRoot\"}," +
 				"\"called\":[" +
-				"{\"method\":\"DiagnosticContextTest.push_whenFirstChild\"," +
+				"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.dc.DiagnosticContextTest\",\"method\":\"push_whenFirstChild\"}," +
 				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed5\"}," +     // exception goes into the current method
 				"\"stacktrace\":" + jsonStackTrace + "}]}");
 
@@ -808,8 +809,8 @@ class DiagnosticContextTest {
 		// then
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
-			"{\"ts\":\"2018-06-14T18:13:20Z\",\"method\":\"TestUtils.fakeLoggable\"}");
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
+			"{\"ts\":\"2018-06-14T18:13:20Z\",\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}}");
 
 		assertThat(dc.getThrown()).isEmpty();
 	}
@@ -836,9 +837,9 @@ class DiagnosticContextTest {
 		// when
 		Map<String, Object> actual = DiagnosticContextThreadLocal.get().toLoggable();
 
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
 			"{\"ts\":\"2018-06-14T18:13:20Z\",\"correlationid\":\"TID55\"," +
-				"\"method\":\"TestUtils.fakeLoggable\"}");
+				"\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.test.TestUtils\",\"method\":\"fakeLoggable\"}}");
 	}
 
 

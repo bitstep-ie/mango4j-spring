@@ -1,5 +1,6 @@
 package ie.bitstep.mango.spring.logging.internal;
 
+import ie.bitstep.mango.spring.logging.SourceLines;
 import ie.bitstep.mango.logging.LogUtils;
 
 import ie.bitstep.mango.logging.internal.LoggableValue;
@@ -19,6 +20,7 @@ import ie.bitstep.mango.utils.masking.PanMasker;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -73,8 +75,8 @@ class DiagnosticContextItemTest {
 
 		// then
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
-		assertThat(actual).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.testContextItemExceptionHasNoMessage\",\"exception\":{\"class\":\"java.lang.RuntimeException\"}," +
+		assertThat(SourceLines.strip(actual)).isEqualTo(
+			"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest\",\"method\":\"testContextItemExceptionHasNoMessage\"},\"exception\":{\"class\":\"java.lang.RuntimeException\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "}"
 		);
 	}
@@ -93,8 +95,8 @@ class DiagnosticContextItemTest {
 
 		// then
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
-		assertThat(actual).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.testContextItemExceptionIsLoggableClass\",\"exception\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest$TestLoggableException\",\"name\":\"BadThingHappened\"}," +
+		assertThat(SourceLines.strip(actual)).isEqualTo(
+			"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest\",\"method\":\"testContextItemExceptionIsLoggableClass\"},\"exception\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest$TestLoggableException\",\"name\":\"BadThingHappened\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "}"
 		);
 	}
@@ -110,8 +112,8 @@ class DiagnosticContextItemTest {
 		Map<String, Object> result = item.toLoggable();
 
 		// then
-		assertThat(objectMapper.writeValueAsString(result)).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.toLoggable_whenEmpty\"}");
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(result))).isEqualTo(
+			"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest\",\"method\":\"toLoggable_whenEmpty\"}}");
 	}
 
 	@Test
@@ -140,10 +142,10 @@ class DiagnosticContextItemTest {
 
 		// then
 		String jsonStackTrace = objectMapper.writeValueAsString(LogUtils.getStackTraceNode(ex, true, 5));
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.toLoggable_whenFull\"," +
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
+			"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest\",\"method\":\"toLoggable_whenFull\"}," +
 				"\"params\":{\"p1\":\"v1\",\"p2\":\"v2\"}," +
-				"\"called\":[{\"method\":\"DiagnosticContextItemTest.toLoggable_whenEmpty\"}]," +
+				"\"called\":[{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest\",\"method\":\"toLoggable_whenEmpty\"}}]," +
 				"\"exception\":{\"class\":\"java.lang.RuntimeException\",\"message\":\"failed\"}," +
 				"\"stacktrace\":" + jsonStackTrace + "," +
 				"\"responsetime\":230," +
@@ -328,8 +330,8 @@ class DiagnosticContextItemTest {
 
 		// then
 		assertThat(response).isNotNull();
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.toLoggable_whenMasking\",\"params\":{" +
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
+			"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest\",\"method\":\"toLoggable_whenMasking\"},\"params\":{" +
 				"\"p1\":\"543211XXXXXX3333\"," +
 				"\"p2\":\"543211XXXXXX3333\"," +
 				"\"p3\":{\"pass\":\"***\"}," +
@@ -381,8 +383,8 @@ class DiagnosticContextItemTest {
 		Map<String, Object> actual = item.toLoggable();
 
 		// then
-		assertThat(objectMapper.writeValueAsString(actual)).isEqualTo(
-			"{\"method\":\"DiagnosticContextItemTest.toLoggable_thenImmutable\"," +
+		assertThat(SourceLines.strip(objectMapper.writeValueAsString(actual))).isEqualTo(
+			"{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest\",\"method\":\"toLoggable_thenImmutable\"}," +
 				"\"params\":{\"p1\":{\"lname\":\"nameBefore\"}}," +
 				"\"value\":{\"lname\":\"nameBefore\"}," +
 				"\"list\":[{\"lname\":\"nameBefore\"}]," +
@@ -481,4 +483,19 @@ class DiagnosticContextItemTest {
 		}
 	}
 
+	@Test
+	public void toLoggable_sourceHasTheFullyQualifiedClassTheMethodAndTheLine() throws Exception { // NOSONAR - required public as used within test
+		int firstLineOfThisMethod = new Throwable().getStackTrace()[0].getLineNumber();
+		Method thisMethod = getClass().getMethod("toLoggable_sourceHasTheFullyQualifiedClassTheMethodAndTheLine");
+		DiagnosticContextItem item = new DiagnosticContextItem(new MethodInfo(getClass(), thisMethod), null);
+
+		Map<String, Object> loggable = item.toLoggable();
+
+		assertThat(loggable).doesNotContainKey("method");
+		assertThat(loggable.get("source")).isEqualTo(Map.of(
+			"class", "ie.bitstep.mango.spring.logging.internal.DiagnosticContextItemTest",
+			"method", "toLoggable_sourceHasTheFullyQualifiedClassTheMethodAndTheLine",
+			"line", firstLineOfThisMethod));
+		assertThat(new ArrayList<>(((Map<String, Object>) loggable.get("source")).keySet())).containsExactly("class", "method", "line");
+	}
 }

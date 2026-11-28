@@ -1,5 +1,6 @@
 package ie.bitstep.mango.spring.logging.internal;
 
+import ie.bitstep.mango.spring.logging.SourceLines;
 import ie.bitstep.mango.spring.logging.SpringLogUtils;
 
 import ie.bitstep.mango.logging.internal.LoggerMapper;
@@ -102,7 +103,7 @@ class DiagnosticContextLoggerTest {
 		// then
 		verify(mockLoggerAdapter).logEntry(eq(testLogger), loggableCaptor.capture());
 
-		assertThat(LoggerMapper.loggableToJsonString(loggableCaptor.getValue())).isEqualTo("{\"method\":\"DiagnosticContextLoggerTest.setup\"}");
+		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(loggableCaptor.getValue()))).isEqualTo("{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
 	}
 
 	@Test
@@ -167,7 +168,7 @@ class DiagnosticContextLoggerTest {
 		Map<String, Object> captured = (Map<String, Object>) loggableCaptor.getValue();
 		captured.remove(DiagnosticContext.LOG_KEY_TIMESTAMP);
 
-		assertThat(LoggerMapper.loggableToJsonString(captured)).isEqualTo("{\"method\":\"DiagnosticContextLoggerTest.setup\"}");
+		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(captured))).isEqualTo("{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
 	}
 
 	@Test
@@ -198,7 +199,7 @@ class DiagnosticContextLoggerTest {
 		Map<String, Object> captured = (Map<String, Object>) loggableCaptor.getValue();
 		captured.remove(DiagnosticContext.LOG_KEY_TIMESTAMP);
 
-		assertThat(LoggerMapper.loggableToJsonString(captured)).isEqualTo("{\"method\":\"DiagnosticContextLoggerTest.setup\"}");
+		assertThat(SourceLines.strip(LoggerMapper.loggableToJsonString(captured))).isEqualTo("{\"source\":{\"class\":\"ie.bitstep.mango.spring.logging.internal.DiagnosticContextLoggerTest\",\"method\":\"setup\"}}");
 		assertThat(messageCaptor.getValue()).isEmpty();    // the default detail puts the message in exception and stacktrace
 	}
 

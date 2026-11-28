@@ -27,7 +27,10 @@ public class DiagnosticContextItem implements ToLoggable {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DiagnosticContextItem.class);
 
-	public static final String KEY_METHOD = "method";
+	public static final String KEY_SOURCE = "source";
+	public static final String KEY_SOURCE_CLASS = "class";
+	public static final String KEY_SOURCE_METHOD = "method";
+	public static final String KEY_SOURCE_LINE = "line";
 	public static final String KEY_PARAMS = "params";
 	public static final String KEY_CALLED = "called";
 	public static final String KEY_RESPONSE = "response";
@@ -219,10 +222,22 @@ public class DiagnosticContextItem implements ToLoggable {
 	}
 
 
+	/** where the logged method is: its class (with the package), its name and the line it starts on, when known */
+	private Map<String, Object> sourceNode() {
+		Map<String, Object> source = new LinkedHashMap<>();
+		source.put(KEY_SOURCE_CLASS, methodInfo.getSourceClassName());
+		source.put(KEY_SOURCE_METHOD, methodInfo.getMethodName());
+		Integer line = methodInfo.getLineNumber();
+		if (line != null) {
+			source.put(KEY_SOURCE_LINE, line);
+		}
+		return source;
+	}
+
 	@Override
 	public Map<String, Object> toLoggable() {
 		Map<String, Object> loggable = new LinkedHashMap<>();
-		loggable.put(KEY_METHOD, getName());
+		loggable.put(KEY_SOURCE, sourceNode());
 		loggable.putAll(getValues());    // already converted to loggables
 		if (!getChildren().isEmpty()) {
 			loggable.put(KEY_CALLED, LoggerMapper.toLoggable(getChildren()));

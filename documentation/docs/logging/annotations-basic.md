@@ -77,6 +77,28 @@ Loggable parameters into methods:
 public int funMethodWithParametersAndResponse(@LoggableParam(name = "hiParam") String serviceParam) {
 ```
 
+## The `source` node
+
+Every log entry, and every nested call in `called`, says where it comes from in a `source` node:
+
+```json
+"source": { "class": "com.acme.orders.OrderService", "method": "place", "line": 42 }
+```
+
+| Key | Value |
+|---|---|
+| `class` | The fully qualified name of the class that declares the method, with its package. For an inherited method it is the superclass that declares it, and for an interface call it is the implementation, so it names the code that really runs. A nested class is written `Outer$Inner`. |
+| `method` | The method name. |
+| `line` | The first line of the method, from the line numbers the compiler recorded in the class file. Left out when the class was compiled without line numbers (`-g:none`) or its bytes cannot be read. |
+
+`line` helps when the version of a library on the classpath is not the one you think it is: the number moves when the
+code above the method changes, so a log whose `line` does not match your source points at a different build. Stack
+trace frames carry their own `line`, for the line that threw.
+
+!!! note "Changed from `method`"
+    Earlier output had a flat `"method": "OrderService.place"`, with the simple class name and no package. It is
+    replaced by this node.
+
 ## Customisation & Configuration
 
 See [custom configuration](custom-config.md) for the beans you can provide or override: the logger adapter, the
