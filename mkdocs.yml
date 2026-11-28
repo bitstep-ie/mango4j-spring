@@ -1,0 +1,52 @@
+site_name: mango4j-spring
+site_description: Spring Boot support libraries built on mango4j
+site_url: https://bitstep-ie.github.io/mango4j-spring/
+repo_url: https://github.com/bitstep-ie/mango4j-spring
+repo_name: bitstep-ie/mango4j-spring
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: assets/mango-black.png
+  favicon: assets/favicon.ico
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+extra:
+  version:
+    provider: mike
+    default: latest
+
+nav:
+  - Home: index.md
+  - Logging:
+      - mango4j-spring/mango4j-spring-logging.md
+      - Basic annotations: mango4j-spring/mango4j-spring-logging/annotations-basic.md
+      - Exception logging: mango4j-spring/mango4j-spring-logging/exception-logging.md
+      - Exception logging scenarios: mango4j-spring/mango4j-spring-logging/scenarios.md
+      - Custom config: mango4j-spring/mango4j-spring-logging/custom-config.md
+      - Web context populators: mango4j-spring/mango4j-spring-logging/webcontext-populators.md
+  - AOP: mango4j-spring/mango4j-spring-aop.md
+  - Data: mango4j-spring/mango4j-spring-data.md
+  - FlowSink: mango4j-spring/mango4j-spring-flowsink.md
+  - Swarm:
+      - mango4j-spring/mango4j-spring-swarm.md
+      - How it works: mango4j-spring/mango4j-spring-swarm/guide/how-it-works.md
+      - Why swarm: mango4j-spring/mango4j-spring-swarm/guide/why-mango4j-swarm.md
+      - API reference: mango4j-spring/mango4j-spring-swarm/api/reference.md
+      - Schema: mango4j-spring/mango4j-spring-swarm/schema/schema.md
+  - Version compatibility: mango4j-spring/version-compatibility.md
+  - Change log: mango4j-spring/changelog.md
