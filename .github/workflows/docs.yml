@@ -1,0 +1,78 @@
+name: Publish docs
+
+# Publishes the documentation of any branch to GitHub Pages as its own version, so a change can be
+# read on the real site before it is merged. Run it from the Actions tab and pick the branch in
+# "Use workflow from". The release workflow still publishes the released versions and the `latest` alias.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Docs version to publish (default: the branch name, for example restructure)"
+        required: false
+        type: string
+
+# mike pushes to gh-pages, so two runs must not overlap
+concurrency:
+  group: docs-gh-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          raw="${INPUT_VERSION:-$BRANCH}"
+          # a version is a URL path segment: keep letters, digits, dots and dashes
+          version="$(echo "$raw" | sed 's#[^A-Za-z0-9._-]#-#g')"
+          if [ -z "$version" ]; then
+            echo "Could not work out a docs version from '$raw'" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Publishing docs as version '$version'"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.x
+
+      - name: Install docs dependencies
+        working-directory: documentation
+        run: pip install -r requirements.txt
+
+      - name: Build the docs (fail on warnings)
+        working-directory: documentation
+        run: mkdocs build --strict
+
+      - name: Configure Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch gh-pages
+        run: git fetch origin gh-pages:gh-pages || echo "No gh-pages branch yet"
+
+      - name: Deploy
+        working-directory: documentation
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: mike deploy "$VERSION" --update-aliases --push
+
+      - name: Summary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          echo "Published docs version **$VERSION**: https://bitstep-ie.github.io/mango4j-spring/$VERSION/" >> "$GITHUB_STEP_SUMMARY"

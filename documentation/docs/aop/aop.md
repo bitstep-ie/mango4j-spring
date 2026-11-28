@@ -76,6 +76,9 @@ public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
 
     info.getCanonicalClassName();            // "com.acme.OrderService"
     info.getMethodName();                    // "place"
+    info.getSourcePackageName();             // "com.acme"
+    info.getSourceSimpleClassName();         // "OrderService"
+    info.getLineNumber();                    // 42
     info.toString();                         // "OrderService.place"
     info.logger().info("entering {}", info); // logger of the target class
     Audited audited = info.getDeclaredAnnotation(Audited.class);
@@ -88,9 +91,18 @@ public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
 |---|---|
 | `getMethod()`, `getTargetClass()` | The reflected method and the class of the target bean. |
 | `getCanonicalClassName()`, `getSimpleClassName()`, `getMethodName()` | Names of the target class and method. |
+| `getSourcePackageName()`, `getSourceSimpleClassName()`, `getSourceClassName()` | The package, the class without its package, and the fully qualified name of the class that **declares** the code that runs. Unlike the target class this is the superclass for an inherited method, and the implementation for a call made through an interface. A nested class is written `Outer$Inner`. The package is empty for the default package. |
+| `getLineNumber()` | The first line of the method, read from the line numbers the compiler recorded in the class file. `null` when the class was compiled without line numbers (`-g:none`) or its bytes cannot be read. |
 | `getDeclaredAnnotation(Class)` / `hasDeclaredAnnotation(Class)` | Looks the annotation up with Spring's `AnnotationUtils.findAnnotation`, so annotations on interfaces, superclasses and meta-annotations are found. |
 | `getAnnotations()`, `getParameterAnnotations()` | The method's annotations and its parameters' annotations. |
 | `logger()` | An SLF4J logger for the target class. |
+
+The source members are worked out the first time one is asked for and then cached, so they cost nothing if you never
+call them. The [logging module](../logging/annotations-core.md#the-source-node) uses them for the `source` node of every
+log entry.
+
+You can also build one directly, from a join point (`new MethodInfo(joinPoint)`) or from a class and a method
+(`new MethodInfo(targetClass, method)`), which is handy in tests.
 
 `MethodInfoFactory` caches one `MethodInfo` per target class and method, so building them per call is cheap.
 `MethodInfo` also serialises cleanly to JSON, as `{"class": "...", "name": "..."}`.

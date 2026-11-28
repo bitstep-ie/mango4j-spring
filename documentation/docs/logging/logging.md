@@ -27,7 +27,9 @@ implementation("ie.bitstep.mango:mango4j-spring-logging:1.0.0-SNAPSHOT")
 
 ## What next?
 
-* [Basic annotations](annotations-basic.md): `@LoggableClass`, `@LoggableMethod` and its parameters
+* [Core annotations](annotations-core.md): `@LoggableMethod`, `@LoggableParam`, `@LoggableClass`, `@LoggableField`, masking
+  and views
+* [Log projections](log-projections.md): logging a class you cannot annotate
 * [Exception logging](exception-logging.md): choosing what is logged when a method throws,
   and the structure of the output
 * [Custom configuration](custom-config.md): the beans you can provide or override

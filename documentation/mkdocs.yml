@@ -48,7 +48,8 @@ nav:
   - Home: index.md
   - Logging:
       - Overview: logging/logging.md
-      - Basic annotations: logging/annotations-basic.md
+      - Core annotations: logging/annotations-core.md
+      - Log projections: logging/log-projections.md
       - Exception logging: logging/exception-logging.md
       - Exception logging scenarios: logging/scenarios.md
       - Custom config: logging/custom-config.md

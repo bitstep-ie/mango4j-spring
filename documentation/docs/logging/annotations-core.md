@@ -1,4 +1,4 @@
-# mango4j-spring-logging - Basic Annotating
+# mango4j-spring-logging - Core Annotations
 
 !!! warning "Spring AOP"
     This framework relies on Spring AOP, therefore any method calls need to cross service boundaries or be called via a
@@ -11,7 +11,7 @@
 | [`@LoggableMethod`](#annotate-loggable-methods) | method | Logs the call: `source`, `params`, `called`, `responsetime`, and optionally `response`. Controls correlation tracking and exception output. |
 | [`@LoggableParam`](#logging-parameters-loggableparam) | parameter | Adds the argument to `params` under a name. Without it an argument is not logged. |
 | [`@LoggableClass`](#logging-objects-loggableclass) | class | Makes instances of the class loggable as a JSON object of their fields. |
-| [`LogProjection`](#logging-classes-you-cannot-annotate-logprojection) | a bean | Describes how to log a class you cannot annotate, such as a JPA entity or a library type. |
+| [`LogProjection`](log-projections.md) | a bean | Describes how to log a class you cannot annotate, such as a JPA entity or a library type. |
 | [`@LoggableField`](#choosing-fields-loggablefield) | field, getter | Includes the field, and sets its name, truncation and view. |
 | [`@LoggableFieldView`](#views-loggableview-and-loggablefieldview) | field | Puts the field in the named views. |
 | [`@Mask`](#masking-and-converting-mask-and-converter) | field, parameter | Masks the value. |
@@ -22,7 +22,7 @@
 ## Annotate loggable classes
 
 A class annotated `@LoggableClass` can be logged as a JSON object. See [logging objects](#logging-objects-loggableclass) for
-which fields are included.
+which fields are included. For a class you cannot annotate, see [log projections](log-projections.md).
 
 ```java
 @Service
@@ -166,106 +166,6 @@ public class Order {
   is only logged when it is annotated, even with `style = ALL`.
 * An exception class annotated `@LoggableClass` logs its fields under `exception` when `EXCEPTION` is selected. See
   [exception logging](exception-logging.md).
-
-## Logging classes you cannot annotate: `LogProjection`
-
-`@LoggableClass` needs the class to be yours to annotate. For a class that is not (a JPA entity you want to keep free of
-logging concerns, a type from a library, a generated class), write a **projection**: a separate class that says which
-fields of the original to log. Register it as a Spring bean and the framework uses it wherever it meets an instance of
-the original.
-
-```java
-// the class being logged, left as it is
-public class CardPayment {
-    private String cardNumber;
-    private String holder;
-    private Instant createdAt;
-
-    @JsonProperty("cardNumber")
-    public String getCardNumber() { return cardNumber; }
-    @JsonProperty("holder")
-    public String getHolder() { return holder; }
-    ...
-}
-
-// the projection
-@Component
-@LoggableClass
-public class CardPaymentLogProjection implements LogProjection<CardPayment> {
-
-    @LoggableField
-    @Mask(masker = PanMasker.class)
-    private String cardNumber;
-
-    @LoggableField(name = "name")
-    private String holder;
-
-    public void setCardNumber(String cardNumber) { this.cardNumber = cardNumber; }
-    public void setHolder(String holder) { this.holder = holder; }
-
-    @Override
-    public Class<CardPayment> getProjectedType() { return CardPayment.class; }
-}
-```
-
-A `CardPayment` argument or return value is now logged as `{ "cardNumber": "************1234", "name": "A. Holder" }`,
-and `createdAt` is not logged. The projection uses the same annotations as any `@LoggableClass`: `@LoggableField`
-(`name`, `truncateLen`, `view`), `@Mask`, `@Converter`, `@LoggableFieldView`.
-
-### How the values are copied
-
-The framework creates a new instance of the projection for each logged object and copies values from the original into
-it, then logs the projection as an ordinary `@LoggableClass`. For that to work:
-
-| Requirement | Detail |
-|---|---|
-| Public no-arg constructor on the projection | Otherwise logging the object fails with `Target LogProjection class(...) must have a public no-arg constructor` (the log carries that message in place of the object). |
-| A `@LoggableField` field on the projection, with a setter | Only fields with `@LoggableField` are filled, and each needs a public setter named after the field. |
-| A `@JsonProperty("name")` getter on the original | The field on the projection is matched to the original by the **`@JsonProperty` value**, so it must equal the projection's field name. It goes on the getter, or on the field if there is a `getX()` method. A property with no `@JsonProperty` on the original is not copied, and the projection's field stays `null`. |
-
-!!! note "Field names versus output names"
-    The projection's field name is the key that matches the original's `@JsonProperty`. The name that is *logged*
-    is the projection's `@LoggableField(name = ...)`, then its own `@JsonProperty`, then the field name.
-
-A field whose type is itself another projection class is projected too, so a projection can nest. `List` and `Map`
-fields are converted element by element. Other generic types are not supported and log a warning, leaving the field
-`null`. A value that cannot be assigned to the field is logged as a warning and the field is left `null`; the rest of
-the object is still logged.
-
-### Taking full control: `LogProjectionToMap`
-
-If the copying rules do not suit, also implement `LogProjectionToMap` on the projection and build the map yourself.
-The field copying is skipped and the returned map is logged as it is:
-
-```java
-@Component
-@LoggableClass
-public class CardPaymentLogProjection implements LogProjection<CardPayment>, LogProjectionToMap<CardPayment> {
-
-    @Override
-    public Class<CardPayment> getProjectedType() { return CardPayment.class; }
-
-    @Override
-    public Map<String, Object> toMap(CardPayment payment) {
-        return Map.of("last4", payment.getCardNumber().substring(payment.getCardNumber().length() - 4));
-    }
-}
-```
-
-!!! warning "You are responsible for masking"
-    Annotations such as `@Mask` are not applied to what `toMap` returns. Only put in the map what is safe to log.
-
-### Rules
-
-* The projection must be a Spring bean and must be annotated `@LoggableClass`. A projection without the annotation is
-  ignored.
-* A projection applies to exactly the class `getProjectedType()` returns, not to its subclasses. Register one per
-  class.
-* If the original class is itself annotated `@LoggableClass`, or implements `ToLoggable`, that is used and the
-  projection is not consulted.
-* There is one projection per projected type. If two beans project the same type, one of them wins.
-* Projections are discovered when the application context starts, by `LogProjectionRegistrar`. In a plain-Java use of
-  `mango4j-logging-core` register them with `LogProjectionRegistry.register(...)`.
 
 ## Choosing fields: `@LoggableField`
 
