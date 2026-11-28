@@ -7,7 +7,7 @@ Generated from `ExceptionLoggingScenariosTest` (`mango4j-spring-logging`), which
 About the output:
 
 - **`DefaultLoggerAdapter`** logs one line: the JSON, then `: ` and the log message. It is shown on one line, as it is logged. When there is no log message the line ends in `: `.
-- **`MapLoggerAdapter`** logs the same log message and hands the fields to the logger as structured arguments; they are shown here as JSON, as a JSON encoder writes them. It adds the `logId` from the MDC (a random UUID in real logs, fixed here) and leaves out `ts`, `correlationid` and `url`.
+- **`MapLoggerAdapter`** passes the log message to the logger and the fields as structured arguments, so nothing is appended to the message; what you see depends on the encoder. Shown here is the event as the Logstash JSON encoder writes it: `message` is the log message and the other fields are the structured arguments. The encoder adds its own timestamp, level, logger and thread, which are left out here. The adapter adds the `logId` from the MDC (a random UUID in real logs, fixed here) and leaves out `ts`, `correlationid` and `url`.
 - Timestamps and response times are fixed. `stacktrace` is an object (`exception`, `message`, `frames`, and with CAUSE a nested `cause` of the same shape); frames are shortened to the first one per exception here, a real log has all of them.
 
 **60 scenarios — 60 passed, 0 failed.**
@@ -37,13 +37,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_default_logsMessageCauseAndStackTrace","file":"ExceptionLoggingScenariosTest.java","line":504}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_default_logsMessageCauseAndStackTrace","file":"ExceptionLoggingScenariosTest.java","line":534}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "exception": {
@@ -69,7 +70,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_default_logsMessageCauseAndStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 504
+          "line": 534
         }
       ]
     }
@@ -116,10 +117,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"ClassNameOnly.call","exception":{"class":"java.lang.IllegalStateException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ClassNameOnly.call",
   "exception": {
@@ -150,10 +152,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","responsetime":0}: boom
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageOnly.call",
   "responsetime": 0
@@ -181,10 +184,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"StackTraceOnly.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "StackTraceOnly.call",
   "stacktrace": {
@@ -223,10 +227,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"StackTraceOnly.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "StackTraceOnly.call",
   "stacktrace": {
@@ -265,10 +270,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndStackTrace.call",
   "stacktrace": {
@@ -305,13 +311,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageCauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageCauseAndStackTrace_causeNodeHasMessageAndOwnTrace","file":"ExceptionLoggingScenariosTest.java","line":569}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"MessageCauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageCauseAndStackTrace_causeNodeHasMessageAndOwnTrace","file":"ExceptionLoggingScenariosTest.java","line":599}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageCauseAndStackTrace.call",
   "stacktrace": {
@@ -333,7 +340,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_messageCauseAndStackTrace_causeNodeHasMessageAndOwnTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 569
+          "line": 599
         }
       ]
     }
@@ -360,13 +367,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_causeAndStackTrace_causeNodeHasClassNamesOnly","file":"ExceptionLoggingScenariosTest.java","line":581}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_causeAndStackTrace_causeNodeHasClassNamesOnly","file":"ExceptionLoggingScenariosTest.java","line":611}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "CauseAndStackTrace.call",
   "stacktrace": {
@@ -386,7 +394,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_causeAndStackTrace_causeNodeHasClassNamesOnly",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 581
+          "line": 611
         }
       ]
     }
@@ -416,10 +424,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"ClassNameAndStackTrace.call","exception":{"class":"java.lang.IllegalStateException"},"stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ClassNameAndStackTrace.call",
   "exception": {
@@ -458,13 +467,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage","file":"ExceptionLoggingScenariosTest.java","line":600}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage","file":"ExceptionLoggingScenariosTest.java","line":630}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ReasonCauseStackTrace.call",
   "stacktrace": {
@@ -486,7 +496,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 600
+          "line": 630
         }
       ]
     }
@@ -516,10 +526,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"ReasonAndCause.call","responsetime":0}: boom
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ReasonAndCause.call",
   "responsetime": 0
@@ -544,13 +555,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"outer","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"middle","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":620}],"cause":{"exception":"java.io.IOException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":620}]}}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"outer","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"middle","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":650}],"cause":{"exception":"java.io.IOException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":650}]}}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndCause.call",
   "stacktrace": {
@@ -572,7 +584,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_chainOfThreeExceptions_nestedOneInsideTheOther",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 620
+          "line": 650
         }
       ],
       "cause": {
@@ -583,7 +595,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_chainOfThreeExceptions_nestedOneInsideTheOther",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 620
+            "line": 650
           }
         ]
       }
@@ -611,13 +623,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_causeWithoutMessage_exceptionHasNoMessage","file":"ExceptionLoggingScenariosTest.java","line":633}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_causeWithoutMessage_exceptionHasNoMessage","file":"ExceptionLoggingScenariosTest.java","line":663}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndCause.call",
   "stacktrace": {
@@ -638,7 +651,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_causeWithoutMessage_exceptionHasNoMessage",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 633
+          "line": 663
         }
       ]
     }
@@ -668,10 +681,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "exception": {
@@ -712,13 +726,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_defaultDetail_causeNodeHasItsOwnStackTrace","file":"ExceptionLoggingScenariosTest.java","line":649}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_defaultDetail_causeNodeHasItsOwnStackTrace","file":"ExceptionLoggingScenariosTest.java","line":679}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "exception": {
@@ -744,7 +759,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_defaultDetail_causeNodeHasItsOwnStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 649
+          "line": 679
         }
       ]
     }
@@ -771,13 +786,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":658}],"cause":{"exception":"java.io.IOException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":658}]}}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":688}],"cause":{"exception":"java.io.IOException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":688}]}}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "CauseAndStackTrace.call",
   "stacktrace": {
@@ -797,7 +813,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 658
+          "line": 688
         }
       ],
       "cause": {
@@ -807,7 +823,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 658
+            "line": 688
           }
         ]
       }
@@ -835,13 +851,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","stacktrace":{"exception":"java.lang.RuntimeException","message":"level-0","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.RuntimeException","message":"level-1","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-2","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-3","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-4","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-5","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}]}}}}}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","stacktrace":{"exception":"java.lang.RuntimeException","message":"level-0","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.RuntimeException","message":"level-1","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":702}],"cause":{"exception":"java.lang.RuntimeException","message":"level-2","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":702}],"cause":{"exception":"java.lang.RuntimeException","message":"level-3","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":702}],"cause":{"exception":"java.lang.RuntimeException","message":"level-4","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":702}],"cause":{"exception":"java.lang.RuntimeException","message":"level-5","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":702}]}}}}}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ReasonCauseStackTrace.call",
   "stacktrace": {
@@ -863,7 +880,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_depthLimit_onlyFiveNestedLevels",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 672
+          "line": 702
         }
       ],
       "cause": {
@@ -874,7 +891,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_depthLimit_onlyFiveNestedLevels",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 672
+            "line": 702
           }
         ],
         "cause": {
@@ -885,7 +902,7 @@ void call() {
               "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
               "method": "cause_depthLimit_onlyFiveNestedLevels",
               "file": "ExceptionLoggingScenariosTest.java",
-              "line": 672
+              "line": 702
             }
           ],
           "cause": {
@@ -896,7 +913,7 @@ void call() {
                 "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
                 "method": "cause_depthLimit_onlyFiveNestedLevels",
                 "file": "ExceptionLoggingScenariosTest.java",
-                "line": 672
+                "line": 702
               }
             ],
             "cause": {
@@ -907,7 +924,7 @@ void call() {
                   "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
                   "method": "cause_depthLimit_onlyFiveNestedLevels",
                   "file": "ExceptionLoggingScenariosTest.java",
-                  "line": 672
+                  "line": 702
                 }
               ]
             }
@@ -940,13 +957,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"ie.bitstep.mango.spring.logging.test.data.AccountLockedException","message":"Account locked after 5 failed attempts","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":691}],"cause":{"exception":"java.io.IOException","message":"Connection reset","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":691}]}}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"ie.bitstep.mango.spring.logging.test.data.AccountLockedException","message":"Account locked after 5 failed attempts","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":721}],"cause":{"exception":"java.io.IOException","message":"Connection reset","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":721}]}}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "exception": {
@@ -975,7 +993,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "declinedBecauseLocked",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 691
+          "line": 721
         }
       ],
       "cause": {
@@ -986,7 +1004,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "declinedBecauseLocked",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 691
+            "line": 721
           }
         ]
       }
@@ -1019,10 +1037,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"ReasonExceptionCause.call","exception":{"message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ReasonExceptionCause.call",
   "exception": {
@@ -1053,13 +1072,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageAndCause_causeIsNestedInTheStackTrace","file":"ExceptionLoggingScenariosTest.java","line":721}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageAndCause_causeIsNestedInTheStackTrace","file":"ExceptionLoggingScenariosTest.java","line":751}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndCause.call",
   "stacktrace": {
@@ -1081,7 +1101,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_messageAndCause_causeIsNestedInTheStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 721
+          "line": 751
         }
       ]
     }
@@ -1112,10 +1132,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameForIo.call","exception":{"class":"java.io.IOException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionClassNameForIo.call",
   "exception": {
@@ -1147,10 +1168,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameForIo.call","responsetime":0}: boom
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionClassNameForIo.call",
   "responsetime": 0
@@ -1183,10 +1205,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "exception": {
@@ -1244,10 +1267,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","responsetime":0}: boom
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageOnly.call",
   "responsetime": 0
@@ -1281,10 +1305,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameForIo.call","exception":{"class":"java.io.IOException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionClassNameForIo.call",
   "exception": {
@@ -1334,10 +1359,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionTypeArray.call","exception":{"class":"java.lang.IllegalStateException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionTypeArray.call",
   "exception": {
@@ -1369,10 +1395,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionCatchAll.call","responsetime":0}: disk full
 ```
 
-**`MapLoggerAdapter`**, the log message is `disk full` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "disk full",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionCatchAll.call",
   "responsetime": 0
@@ -1402,10 +1429,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionBroadRuleFirst.call","responsetime":0}: boom-MSG
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom-MSG",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionBroadRuleFirst.call",
   "responsetime": 0
@@ -1435,10 +1463,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionSpecificRuleFirst.call","responsetime":0}: boom-MSG
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom-MSG",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionSpecificRuleFirst.call",
   "responsetime": 0
@@ -1468,10 +1497,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionBroadRuleFirst.call","exception":{"class":"java.lang.IllegalArgumentException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionBroadRuleFirst.call",
   "exception": {
@@ -1505,10 +1535,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionNearestSuperclass.call","responsetime":0}: card declined
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "card declined",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionNearestSuperclass.call",
   "responsetime": 0
@@ -1538,10 +1569,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionExactClass.call","responsetime":0}: card declined
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "card declined",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionExactClass.call",
   "responsetime": 0
@@ -1575,10 +1607,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","responsetime":0}: boom-MSG
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom-MSG",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "responsetime": 0
@@ -1607,10 +1640,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionSuperclassRule.call","responsetime":0}: card declined
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "card declined",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionSuperclassRule.call",
   "responsetime": 0
@@ -1636,13 +1670,14 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionFullDetail.call","stacktrace":{"exception":"java.io.IOException","message":"disk full","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalStateException","message":"device lost","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"onException_fullDetail_messageCauseNodeAndStackTraces","file":"ExceptionLoggingScenariosTest.java","line":862}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionFullDetail.call","stacktrace":{"exception":"java.io.IOException","message":"disk full","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalStateException","message":"device lost","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"onException_fullDetail_messageCauseNodeAndStackTraces","file":"ExceptionLoggingScenariosTest.java","line":892}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionFullDetail.call",
   "stacktrace": {
@@ -1664,7 +1699,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "onException_fullDetail_messageCauseNodeAndStackTraces",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 862
+          "line": 892
         }
       ]
     }
@@ -1695,10 +1730,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionLoggableClass.call","exception":{"message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionLoggableClass.call",
   "exception": {
@@ -1734,10 +1770,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionPerType.call","exception":{"class":"java.io.IOException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionPerType.call",
   "exception": {
@@ -1770,10 +1807,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionPerType.call","stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException","message":"card declined","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionPerType.call",
   "stacktrace": {
@@ -1814,10 +1852,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionOverEmptyLogException.call","responsetime":0}: boom
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionOverEmptyLogException.call",
   "responsetime": 0
@@ -1864,10 +1903,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameAndMessage.call","exception":{"class":"java.lang.IllegalStateException"},"responsetime":0}: boom
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "boom",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionClassNameAndMessage.call",
   "exception": {
@@ -1904,10 +1944,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentEmptyDetail.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionParentEmptyDetail.call",
   "called": [
@@ -1950,10 +1991,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentClassName.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionParentClassName.call",
   "called": [
@@ -1999,10 +2041,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentOtherType.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionParentOtherType.call",
   "called": [
@@ -2044,10 +2087,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"MessageInException.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "called": [
@@ -2090,10 +2134,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"OnExceptionMessageForPayment.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"message":"card declined"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionMessageForPayment.call",
   "called": [
@@ -2142,10 +2187,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageInException.call",
   "called": [
@@ -2194,10 +2240,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"MessageAndCause.call","stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException","message":"card declined","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageInException.call",
   "called": [
@@ -2255,10 +2302,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"NoDetail.call","responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageInException.call",
   "called": [
@@ -2305,10 +2353,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"DefaultDetail.call","called":[{"method":"MessageInException.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "called": [
@@ -2382,10 +2431,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"NoDetail.call","responsetime":0}],"exception":{"message":"outer failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageInException.call",
   "called": [
@@ -2432,10 +2482,11 @@ void child() {
 {"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"DefaultDetail.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "called": [
@@ -2472,10 +2523,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException","message":"secret failure","code":"X-42"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException","message":"secret failure","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
   "exception": {
@@ -2520,10 +2572,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"ExceptionFieldsOnly.call","exception":{"code":"X-42"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ExceptionFieldsOnly.call",
   "exception": {
@@ -2554,10 +2607,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","responsetime":0}: secret failure
 ```
 
-**`MapLoggerAdapter`**, the log message is `secret failure` and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "secret failure",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageOnly.call",
   "responsetime": 0
@@ -2585,10 +2639,11 @@ void call() {
 {"ts":"2018-06-14T18:13:20Z","method":"ClassNameOnly.call","exception":{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
+**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):
 
 ```json
 {
+  "message": "",
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ClassNameOnly.call",
   "exception": {

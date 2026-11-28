@@ -228,8 +228,6 @@ def render(path):
             cur = {}; entries.append(cur)
         elif line.startswith('DEFAULT:'):
             cur['default'] = line[len('DEFAULT: '):]
-        elif line.startswith('MAPMSG:'):
-            cur['mapmsg'] = line[len('MAPMSG:  '):].strip()
         elif line.startswith('MAP:'):
             cur['map'] = json.loads(line[len('MAP:     '):])
     res = []
@@ -239,7 +237,7 @@ def render(path):
         default_line = compact(abbreviate(obj)) + text[end:]
         res.append(
             '**`DefaultLoggerAdapter`**, the logged line:\n\n```json\n' + default_line + '\n```\n\n'
-            '**`MapLoggerAdapter`**, ' + (f"the log message is `{e['mapmsg']}` and the structured fields are:" if e.get('mapmsg') else 'the log message is empty and the structured fields are:') + '\n\n```json\n'
+            '**`MapLoggerAdapter`**, as the Logstash JSON encoder writes it (`message` is the log message, the other fields are the structured arguments):\n\n```json\n'
             + json.dumps(abbreviate(e['map']), indent=2, ensure_ascii=False) + '\n```')
     return '\n\n'.join(res)
 results = {}
@@ -255,7 +253,7 @@ L = ['# Exception logging — end-to-end scenarios\n',
  'the output of each scenario is what the real `DefaultLoggerAdapter` and the real `MapLoggerAdapter` log for it. Each **Setup** is the annotated method(s) the scenario runs, taken from the test fixtures (a parent `void parent()` calls `child()`; a global-rules scenario shows the `ExceptionDetailRules` bean).\n',
  'About the output:\n',
  '- **`DefaultLoggerAdapter`** logs one line: the JSON, then `: ` and the log message. It is shown on one line, as it is logged. When there is no log message the line ends in `: `.',
- '- **`MapLoggerAdapter`** logs the same log message and hands the fields to the logger as structured arguments; they are shown here as JSON, as a JSON encoder writes them. It adds the `logId` from the MDC (a random UUID in real logs, fixed here) and leaves out `ts`, `correlationid` and `url`.',
+ '- **`MapLoggerAdapter`** passes the log message to the logger and the fields as structured arguments, so nothing is appended to the message; what you see depends on the encoder. Shown here is the event as the Logstash JSON encoder writes it: `message` is the log message and the other fields are the structured arguments. The encoder adds its own timestamp, level, logger and thread, which are left out here. The adapter adds the `logId` from the MDC (a random UUID in real logs, fixed here) and leaves out `ts`, `correlationid` and `url`.',
  '- Timestamps and response times are fixed. `stacktrace` is an object (`exception`, `message`, `frames`, and with CAUSE a nested `cause` of the same shape); frames are shortened to the first one per exception here, a real log has all of them.\n',
  f'**{len(results)} scenarios — {sum(v=="pass" for v in results.values())} passed, {sum(v!="pass" for v in results.values())} failed.**\n',
  'Two behaviours worth knowing, both visible below:\n',

@@ -3,6 +3,8 @@ package ie.bitstep.mango.spring.logging.internal;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import ie.bitstep.mango.logging.adapter.DefaultLoggerAdapter;
+import net.logstash.logback.encoder.LogstashEncoder;
+import net.logstash.logback.fieldnames.LogstashFieldNames;
 import ie.bitstep.mango.logging.adapter.LoggerAdapter;
 import ie.bitstep.mango.logging.annotations.LoggableClass;
 import ie.bitstep.mango.logging.annotations.LoggableField;
@@ -27,6 +29,7 @@ import org.mockito.Mockito;
 import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.slf4j.event.Level;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -310,8 +313,7 @@ class ExceptionLoggingScenariosTest {
 		}
 	}
 
-	private record Logged(Level level, String message, String json, String defaultAdapterOutput, String mapAdapterMessage,
-						  String mapAdapterOutput) {
+	private record Logged(Level level, String message, String json, String defaultAdapterOutput, String mapAdapterOutput) {
 	}
 
 	/** a fixed value for the random log id that the MapLoggerAdapter adds from the MDC, so the output is stable */
@@ -333,16 +335,45 @@ class ExceptionLoggingScenariosTest {
 		return appender.list.isEmpty() ? "" : appender.list.get(0).getFormattedMessage();
 	}
 
-	/** the message the MapLoggerAdapter logs (its fields are in {@link #mapAdapterOutput}) */
-	private String mapAdapterMessage(Consumer<Logger> call) {
-		return defaultAdapterOutput(call);
-	}
+	/**
+	 * what the MapLoggerAdapter logs, as the Logstash JSON encoder writes the event: the log message becomes the
+	 * {@code message} field and the structured arguments become the other fields. The encoder's own timestamp, level,
+	 * logger and thread fields are left out so the output is stable, and the random log id is fixed.
+	 */
+	private String mapAdapterOutput(Consumer<Logger> call) {
+		String logId = MDC.get(DiagnosticContext.LOG_KEY_ID);
+		MDC.put(DiagnosticContext.LOG_KEY_ID, FIXED_LOG_ID);
+		try {
+			ch.qos.logback.classic.Logger capture =
+				(ch.qos.logback.classic.Logger) LoggerFactory.getLogger("scenario.capture." + System.nanoTime());
+			ListAppender<ILoggingEvent> appender = new ListAppender<>();
+			appender.start();
+			capture.addAppender(appender);
+			capture.setLevel(ch.qos.logback.classic.Level.TRACE);
+			capture.setAdditive(false);
+			call.accept(capture);
 
-	/** the structured fields the MapLoggerAdapter hands to the logger */
-	private String mapAdapterOutput(Object loggable) {
-		Map<String, Object> fields = new LinkedHashMap<>(mapAdapter.buildLogMap(loggable));
-		fields.computeIfPresent("logId", (k, v) -> FIXED_LOG_ID);
-		return LoggerMapper.loggableToJsonString(fields);
+			LogstashFieldNames names = new LogstashFieldNames();
+			names.setTimestamp(null);
+			names.setVersion(null);
+			names.setLogger(null);
+			names.setThread(null);
+			names.setLevel(null);
+			names.setLevelValue(null);
+			LogstashEncoder encoder = new LogstashEncoder();
+			encoder.setContext((ch.qos.logback.classic.LoggerContext) LoggerFactory.getILoggerFactory());
+			encoder.setFieldNames(names);
+			encoder.setIncludeMdc(false);
+			encoder.setIncludeContext(false);
+			encoder.start();
+			return new String(encoder.encode(appender.list.get(0)), java.nio.charset.StandardCharsets.UTF_8).strip();
+		} finally {
+			if (logId == null) {
+				MDC.remove(DiagnosticContext.LOG_KEY_ID);
+			} else {
+				MDC.put(DiagnosticContext.LOG_KEY_ID, logId);
+			}
+		}
 	}
 
 	private final List<Logged> logged = new ArrayList<>();
@@ -371,13 +402,13 @@ class ExceptionLoggingScenariosTest {
 			public void logExit(Logger logger, Object loggable) {
 				logged.add(new Logged(Level.INFO, "", LoggerMapper.loggableToJsonString(loggable),
 					defaultAdapterOutput(l -> defaultAdapter.logExit(l, loggable)),
-					mapAdapterMessage(l -> mapAdapter.logExit(l, loggable)), mapAdapterOutput(loggable)));
+					mapAdapterOutput(l -> mapAdapter.logExit(l, loggable))));
 			}
 
 			public void logException(Logger logger, Level level, Object loggable, String message) {
 				logged.add(new Logged(level, message, LoggerMapper.loggableToJsonString(loggable),
 					defaultAdapterOutput(l -> defaultAdapter.logException(l, level, loggable, message)),
-					mapAdapterMessage(l -> mapAdapter.logException(l, level, loggable, message)), mapAdapterOutput(loggable)));
+					mapAdapterOutput(l -> mapAdapter.logException(l, level, loggable, message))));
 			}
 		};
 
@@ -399,7 +430,6 @@ class ExceptionLoggingScenariosTest {
 				.append("MESSAGE: ").append(l.message()).append('\n')
 				.append("LOG:     ").append(l.json()).append('\n')
 				.append("DEFAULT: ").append(l.defaultAdapterOutput()).append('\n')
-				.append("MAPMSG:  ").append(l.mapAdapterMessage()).append('\n')
 				.append("MAP:     ").append(l.mapAdapterOutput()).append('\n');
 		}
 		Path dir = Path.of("target", "scenario-output");
