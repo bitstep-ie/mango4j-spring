@@ -14,7 +14,7 @@ About the output:
 
 Two behaviours worth knowing, both visible below:
 
-- The log message is the message of the first exception in the entry whose detail includes `MESSAGE`; it is not joined with the others. With no `MESSAGE` it is empty, so the message never reaches the log text unless `MESSAGE` is selected.
+- `MESSAGE` puts the message into the `exception` object (with `EXCEPTION`) and into `stacktrace` (with `STACK_TRACE`). With neither of those there is nowhere to put it, so it becomes the log message: the text after `: ` with the default adapter. It is the message of the first such exception in the entry, not joined with the others.
 - A child with `@LoggableMethod(logException = {})` that propagates through a plain parent leaves **no log entry at all** (the child logs nothing by choice; the parent skips the same instance).
 - When a parent opts in with `@OnException`, the exception is recorded on both items (two `exception` nodes).
 
@@ -30,17 +30,17 @@ void call() {
 }
 ```
 
-**Expected:** One ERROR entry; the log message is `boom`. `exception` has the `class` and the `message` (`boom`); `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.
+**Expected:** One ERROR entry. The log message is empty: `exception` (`class`, `message`) and `stacktrace` carry the message `boom`, so it is not repeated. `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_default_logsMessageCauseAndStackTrace","file":"ExceptionLoggingScenariosTest.java","line":492}]}},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_default_logsMessageCauseAndStackTrace","file":"ExceptionLoggingScenariosTest.java","line":504}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -69,7 +69,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_default_logsMessageCauseAndStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 492
+          "line": 504
         }
       ]
     }
@@ -140,14 +140,14 @@ void call() {
 }
 ```
 
-**Expected:** `exception` has only the `message` (`boom`); the class, the cause and the stack trace are absent.
+**Expected:** `{MESSAGE}` has neither EXCEPTION nor STACK_TRACE to put the message in, so the message `boom` becomes the log message. There is no `exception` or `stacktrace` node, and no cause.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","exception":{"message":"boom"},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","responsetime":0}: boom
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
@@ -156,9 +156,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageOnly.call",
-  "exception": {
-    "message": "boom"
-  },
   "responsetime": 0
 }
 ```
@@ -174,7 +171,7 @@ void call() {
 }
 ```
 
-**Expected:** `stacktrace` has the exception class and its `frames` but no `message` (MESSAGE is not selected); there is no `exception` node (neither CLASS_NAME nor MESSAGE is selected).
+**Expected:** `stacktrace` has the exception class and its `frames` but no `message` (MESSAGE is not selected); there is no `exception` node and the log message is empty.
 
 **Log output:**
 
@@ -247,7 +244,7 @@ void call() {
 }
 ```
 
-## 7. `singleMethod_messageAndStackTrace_messageShownInTraceAndException` — ✅
+## 7. `singleMethod_messageAndStackTrace_messageIsInTheStackTraceOnly` — ✅
 
 **Setup:**
 
@@ -258,25 +255,22 @@ void call() {
 }
 ```
 
-**Expected:** `exception.message` and `stacktrace.message` are both `boom-MSG` (there is no `exception.class`, CLASS_NAME is not selected), and there is no nested cause: CAUSE is not selected.
+**Expected:** `stacktrace.message` is `boom-MSG`. There is no `exception` node (EXCEPTION is not selected), the log message is empty because the stack trace carries the message, and there is no nested cause: CAUSE is not selected.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageAndStackTrace.call","exception":{"message":"boom-MSG"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: boom-MSG
+{"ts":"2018-06-14T18:13:20Z","method":"MessageAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndStackTrace.call",
-  "exception": {
-    "message": "boom-MSG"
-  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom-MSG",
@@ -304,25 +298,22 @@ void call() {
 }
 ```
 
-**Expected:** `exception` has only the `message`. `stacktrace` has `exception`, `message` and `frames`, with the cause nested as `stacktrace.cause` (its own `exception`, `message` and `frames`).
+**Expected:** No `exception` node (EXCEPTION is not selected) and an empty log message. `stacktrace` has `exception`, `message` and `frames`, with the cause nested as `stacktrace.cause` (its own `exception`, `message` and `frames`).
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageCauseAndStackTrace.call","exception":{"message":"boom-MSG"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageCauseAndStackTrace_causeNodeHasMessageAndOwnTrace","file":"ExceptionLoggingScenariosTest.java","line":557}]}},"responsetime":0}: boom-MSG
+{"ts":"2018-06-14T18:13:20Z","method":"MessageCauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner-MSG","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageCauseAndStackTrace_causeNodeHasMessageAndOwnTrace","file":"ExceptionLoggingScenariosTest.java","line":569}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageCauseAndStackTrace.call",
-  "exception": {
-    "message": "boom-MSG"
-  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom-MSG",
@@ -342,7 +333,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_messageCauseAndStackTrace_causeNodeHasMessageAndOwnTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 557
+          "line": 569
         }
       ]
     }
@@ -369,7 +360,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_causeAndStackTrace_causeNodeHasClassNamesOnly","file":"ExceptionLoggingScenariosTest.java","line":569}]}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_causeAndStackTrace_causeNodeHasClassNamesOnly","file":"ExceptionLoggingScenariosTest.java","line":581}]}},"responsetime":0}: 
 ```
 
 **`MapLoggerAdapter`**, the log message is empty and the structured fields are:
@@ -395,7 +386,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_causeAndStackTrace_causeNodeHasClassNamesOnly",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 569
+          "line": 581
         }
       ]
     }
@@ -415,7 +406,7 @@ void call() {
 }
 ```
 
-**Expected:** `exception.class` is the class name; `stacktrace` has the class and frames, with no `message` and no nested cause (CAUSE is not selected).
+**Expected:** `exception.class` is the class name; `stacktrace` has the class and frames, with no `message` and no nested cause (CAUSE is not selected). The log message is empty.
 
 **Log output:**
 
@@ -460,25 +451,22 @@ void call() {
 }
 ```
 
-**Expected:** `exception.message` is `boom`. The cause is nested inside the stack trace (`stacktrace.cause`) with its `exception`, `message` (`inner`) and `frames`; there is no top-level `cause`.
+**Expected:** `stacktrace.message` is `boom` (no EXCEPTION, so no `exception` node). The cause is nested inside the stack trace (`stacktrace.cause`) with its `exception`, `message` (`inner`) and `frames`; there is no top-level `cause`.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","exception":{"message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage","file":"ExceptionLoggingScenariosTest.java","line":588}]}},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage","file":"ExceptionLoggingScenariosTest.java","line":600}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ReasonCauseStackTrace.call",
-  "exception": {
-    "message": "boom"
-  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -498,7 +486,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 588
+          "line": 600
         }
       ]
     }
@@ -518,14 +506,14 @@ void call() {
 }
 ```
 
-**Expected:** CAUSE only adds to STACK_TRACE: without it nothing about the cause is logged. `exception.message` is just `boom`; there is no `stacktrace` and no `cause`, and `inner` appears nowhere.
+**Expected:** CAUSE only adds to STACK_TRACE: without it nothing about the cause is logged. With neither EXCEPTION nor STACK_TRACE the message `boom` is the log message; there is no `exception`, `stacktrace` or `cause`, and `inner` appears nowhere.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"ReasonAndCause.call","exception":{"message":"boom"},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"ReasonAndCause.call","responsetime":0}: boom
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
@@ -534,9 +522,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ReasonAndCause.call",
-  "exception": {
-    "message": "boom"
-  },
   "responsetime": 0
 }
 ```
@@ -552,25 +537,22 @@ void call() {
 }
 ```
 
-**Expected:** `exception.message` is outer; `stacktrace.cause.message` is middle; `stacktrace.cause.cause.message` is inner. Each cause is nested inside its parent's trace.
+**Expected:** `stacktrace.message` is outer; `stacktrace.cause.message` is middle; `stacktrace.cause.cause.message` is inner. Each cause is nested inside its parent's trace.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","exception":{"message":"outer"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"outer","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"middle","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":609}],"cause":{"exception":"java.io.IOException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":609}]}}},"responsetime":0}: outer
+{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"outer","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"middle","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":620}],"cause":{"exception":"java.io.IOException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_chainOfThreeExceptions_nestedOneInsideTheOther","file":"ExceptionLoggingScenariosTest.java","line":620}]}}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `outer` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndCause.call",
-  "exception": {
-    "message": "outer"
-  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "outer",
@@ -590,7 +572,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_chainOfThreeExceptions_nestedOneInsideTheOther",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 609
+          "line": 620
         }
       ],
       "cause": {
@@ -601,7 +583,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_chainOfThreeExceptions_nestedOneInsideTheOther",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 609
+            "line": 620
           }
         ]
       }
@@ -629,18 +611,15 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","exception":{"message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_causeWithoutMessage_exceptionHasNoMessage","file":"ExceptionLoggingScenariosTest.java","line":621}]}},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_causeWithoutMessage_exceptionHasNoMessage","file":"ExceptionLoggingScenariosTest.java","line":633}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndCause.call",
-  "exception": {
-    "message": "boom"
-  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -659,7 +638,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_causeWithoutMessage_exceptionHasNoMessage",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 621
+          "line": 633
         }
       ]
     }
@@ -679,17 +658,17 @@ void call() {
 }
 ```
 
-**Expected:** `exception.message` is just `boom`; `stacktrace` has no `cause`.
+**Expected:** `exception.message` and `stacktrace.message` are `boom`; `stacktrace` has no `cause`.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -733,10 +712,10 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_defaultDetail_causeNodeHasItsOwnStackTrace","file":"ExceptionLoggingScenariosTest.java","line":637}]}},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_defaultDetail_causeNodeHasItsOwnStackTrace","file":"ExceptionLoggingScenariosTest.java","line":649}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -765,7 +744,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_defaultDetail_causeNodeHasItsOwnStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 637
+          "line": 649
         }
       ]
     }
@@ -792,7 +771,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":646}],"cause":{"exception":"java.io.IOException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":646}]}}},"responsetime":0}: 
+{"ts":"2018-06-14T18:13:20Z","method":"CauseAndStackTrace.call","stacktrace":{"exception":"java.lang.IllegalStateException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":658}],"cause":{"exception":"java.io.IOException","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace","file":"ExceptionLoggingScenariosTest.java","line":658}]}}},"responsetime":0}: 
 ```
 
 **`MapLoggerAdapter`**, the log message is empty and the structured fields are:
@@ -818,7 +797,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 646
+          "line": 658
         }
       ],
       "cause": {
@@ -828,7 +807,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_deepChainWithStackTraceOnly_eachCauseIsNestedInItsParentsTrace",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 646
+            "line": 658
           }
         ]
       }
@@ -856,18 +835,15 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","exception":{"message":"level-0"},"stacktrace":{"exception":"java.lang.RuntimeException","message":"level-0","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.RuntimeException","message":"level-1","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":660}],"cause":{"exception":"java.lang.RuntimeException","message":"level-2","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":660}],"cause":{"exception":"java.lang.RuntimeException","message":"level-3","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":660}],"cause":{"exception":"java.lang.RuntimeException","message":"level-4","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":660}],"cause":{"exception":"java.lang.RuntimeException","message":"level-5","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":660}]}}}}}},"responsetime":0}: level-0
+{"ts":"2018-06-14T18:13:20Z","method":"ReasonCauseStackTrace.call","stacktrace":{"exception":"java.lang.RuntimeException","message":"level-0","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.RuntimeException","message":"level-1","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-2","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-3","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-4","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}],"cause":{"exception":"java.lang.RuntimeException","message":"level-5","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"cause_depthLimit_onlyFiveNestedLevels","file":"ExceptionLoggingScenariosTest.java","line":672}]}}}}}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `level-0` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "ReasonCauseStackTrace.call",
-  "exception": {
-    "message": "level-0"
-  },
   "stacktrace": {
     "exception": "java.lang.RuntimeException",
     "message": "level-0",
@@ -887,7 +863,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "cause_depthLimit_onlyFiveNestedLevels",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 660
+          "line": 672
         }
       ],
       "cause": {
@@ -898,7 +874,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "cause_depthLimit_onlyFiveNestedLevels",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 660
+            "line": 672
           }
         ],
         "cause": {
@@ -909,7 +885,7 @@ void call() {
               "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
               "method": "cause_depthLimit_onlyFiveNestedLevels",
               "file": "ExceptionLoggingScenariosTest.java",
-              "line": 660
+              "line": 672
             }
           ],
           "cause": {
@@ -920,7 +896,7 @@ void call() {
                 "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
                 "method": "cause_depthLimit_onlyFiveNestedLevels",
                 "file": "ExceptionLoggingScenariosTest.java",
-                "line": 660
+                "line": 672
               }
             ],
             "cause": {
@@ -931,7 +907,7 @@ void call() {
                   "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
                   "method": "cause_depthLimit_onlyFiveNestedLevels",
                   "file": "ExceptionLoggingScenariosTest.java",
-                  "line": 660
+                  "line": 672
                 }
               ]
             }
@@ -964,10 +940,10 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"ie.bitstep.mango.spring.logging.test.data.AccountLockedException","message":"Account locked after 5 failed attempts","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":679}],"cause":{"exception":"java.io.IOException","message":"Connection reset","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":679}]}}},"responsetime":0}: Payment declined for order 1042
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException","message":"Payment declined for order 1042","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"ie.bitstep.mango.spring.logging.test.data.AccountLockedException","message":"Account locked after 5 failed attempts","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":691}],"cause":{"exception":"java.io.IOException","message":"Connection reset","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"declinedBecauseLocked","file":"ExceptionLoggingScenariosTest.java","line":691}]}}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `Payment declined for order 1042` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -999,7 +975,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "declinedBecauseLocked",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 679
+          "line": 691
         }
       ],
       "cause": {
@@ -1010,7 +986,7 @@ void call() {
             "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
             "method": "declinedBecauseLocked",
             "file": "ExceptionLoggingScenariosTest.java",
-            "line": 679
+            "line": 691
           }
         ]
       }
@@ -1040,10 +1016,10 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"ReasonExceptionCause.call","exception":{"message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"responsetime":0}: Payment declined for order 1042
+{"ts":"2018-06-14T18:13:20Z","method":"ReasonExceptionCause.call","exception":{"message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `Payment declined for order 1042` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -1070,25 +1046,22 @@ void call() {
 }
 ```
 
-**Expected:** `exception.message` is `boom` (no `; Cause:` suffix); the cause is `stacktrace.cause` with `message` `inner` and its own frames.
+**Expected:** `stacktrace.message` is `boom` (no `; Cause:` suffix); the cause is `stacktrace.cause` with `message` `inner` and its own frames.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","exception":{"message":"boom"},"stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageAndCause_causeIsNestedInTheStackTrace","file":"ExceptionLoggingScenariosTest.java","line":709}]}},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"MessageAndCause.call","stacktrace":{"exception":"java.lang.IllegalStateException","message":"boom","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalArgumentException","message":"inner","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"singleMethod_messageAndCause_causeIsNestedInTheStackTrace","file":"ExceptionLoggingScenariosTest.java","line":721}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageAndCause.call",
-  "exception": {
-    "message": "boom"
-  },
   "stacktrace": {
     "exception": "java.lang.IllegalStateException",
     "message": "boom",
@@ -1108,7 +1081,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "singleMethod_messageAndCause_causeIsNestedInTheStackTrace",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 709
+          "line": 721
         }
       ]
     }
@@ -1164,14 +1137,14 @@ void call() {
 }
 ```
 
-**Expected:** Falls back to `@LoggableMethod(logException = {MESSAGE})`: message `boom`.
+**Expected:** Falls back to `@LoggableMethod(logException = {MESSAGE})`: with no EXCEPTION or STACK_TRACE the message `boom` is the log message.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameForIo.call","exception":{"message":"boom"},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameForIo.call","responsetime":0}: boom
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
@@ -1180,9 +1153,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionClassNameForIo.call",
-  "exception": {
-    "message": "boom"
-  },
   "responsetime": 0
 }
 ```
@@ -1264,14 +1234,14 @@ void call() {
 }
 ```
 
-**Expected:** Falls back to the method: message `boom`.
+**Expected:** Falls back to the method: the log message is `boom`.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","exception":{"message":"boom"},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","responsetime":0}: boom
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
@@ -1280,9 +1250,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageOnly.call",
-  "exception": {
-    "message": "boom"
-  },
   "responsetime": 0
 }
 ```
@@ -1392,14 +1359,14 @@ void call() {
 }
 ```
 
-**Expected:** `type` defaults to `Throwable`, so the rule matches `IOException`: `exception.message` is `disk full`, overriding `logException = {}`.
+**Expected:** `type` defaults to `Throwable`, so the rule matches `IOException`: the rule is `{MESSAGE}`, so the log message is `disk full` (no `exception` or `stacktrace`), overriding `logException = {}`.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionCatchAll.call","exception":{"message":"disk full"},"responsetime":0}: disk full
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionCatchAll.call","responsetime":0}: disk full
 ```
 
 **`MapLoggerAdapter`**, the log message is `disk full` and the structured fields are:
@@ -1408,9 +1375,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionCatchAll.call",
-  "exception": {
-    "message": "disk full"
-  },
   "responsetime": 0
 }
 ```
@@ -1435,7 +1399,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionBroadRuleFirst.call","exception":{"message":"boom-MSG"},"responsetime":0}: boom-MSG
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionBroadRuleFirst.call","responsetime":0}: boom-MSG
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
@@ -1444,9 +1408,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionBroadRuleFirst.call",
-  "exception": {
-    "message": "boom-MSG"
-  },
   "responsetime": 0
 }
 ```
@@ -1471,7 +1432,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionSpecificRuleFirst.call","exception":{"message":"boom-MSG"},"responsetime":0}: boom-MSG
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionSpecificRuleFirst.call","responsetime":0}: boom-MSG
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
@@ -1480,9 +1441,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionSpecificRuleFirst.call",
-  "exception": {
-    "message": "boom-MSG"
-  },
   "responsetime": 0
 }
 ```
@@ -1537,14 +1495,14 @@ void call() {
 }
 ```
 
-**Expected:** Rules for `Exception`, `Throwable` and `RuntimeException`, written in that order: `PaymentException` extends `RuntimeException`, so the nearest superclass rule applies (`exception.message` only, no stack trace), not the `Exception` rule that is written first.
+**Expected:** Rules for `Exception`, `Throwable` and `RuntimeException`, written in that order: `PaymentException` extends `RuntimeException`, so the nearest superclass rule applies (the log message is `card declined`, no stack trace), not the `Exception` rule that is written first.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionNearestSuperclass.call","exception":{"message":"card declined"},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionNearestSuperclass.call","responsetime":0}: card declined
 ```
 
 **`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
@@ -1553,9 +1511,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionNearestSuperclass.call",
-  "exception": {
-    "message": "card declined"
-  },
   "responsetime": 0
 }
 ```
@@ -1580,7 +1535,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionExactClass.call","exception":{"message":"card declined"},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionExactClass.call","responsetime":0}: card declined
 ```
 
 **`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
@@ -1589,9 +1544,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionExactClass.call",
-  "exception": {
-    "message": "card declined"
-  },
   "responsetime": 0
 }
 ```
@@ -1620,7 +1572,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"message":"boom-MSG"},"responsetime":0}: boom-MSG
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","responsetime":0}: boom-MSG
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom-MSG` and the structured fields are:
@@ -1629,9 +1581,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "DefaultDetail.call",
-  "exception": {
-    "message": "boom-MSG"
-  },
   "responsetime": 0
 }
 ```
@@ -1655,7 +1604,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionSuperclassRule.call","exception":{"message":"card declined"},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionSuperclassRule.call","responsetime":0}: card declined
 ```
 
 **`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
@@ -1664,9 +1613,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionSuperclassRule.call",
-  "exception": {
-    "message": "card declined"
-  },
   "responsetime": 0
 }
 ```
@@ -1683,25 +1629,22 @@ void call() {
 }
 ```
 
-**Expected:** `exception.message`, a `stacktrace` with the `message` and `frames`, and the cause nested inside it with its own `message` and `frames`.
+**Expected:** `stacktrace.message` `disk full`, and the cause nested inside it with its own `message` and `frames`; no `exception` node.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionFullDetail.call","exception":{"message":"disk full"},"stacktrace":{"exception":"java.io.IOException","message":"disk full","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalStateException","message":"device lost","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"onException_fullDetail_messageCauseNodeAndStackTraces","file":"ExceptionLoggingScenariosTest.java","line":852}]}},"responsetime":0}: disk full
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionFullDetail.call","stacktrace":{"exception":"java.io.IOException","message":"disk full","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}],"cause":{"exception":"java.lang.IllegalStateException","message":"device lost","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest","method":"onException_fullDetail_messageCauseNodeAndStackTraces","file":"ExceptionLoggingScenariosTest.java","line":862}]}},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `disk full` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionFullDetail.call",
-  "exception": {
-    "message": "disk full"
-  },
   "stacktrace": {
     "exception": "java.io.IOException",
     "message": "disk full",
@@ -1721,7 +1664,7 @@ void call() {
           "class": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest",
           "method": "onException_fullDetail_messageCauseNodeAndStackTraces",
           "file": "ExceptionLoggingScenariosTest.java",
-          "line": 852
+          "line": 862
         }
       ]
     }
@@ -1749,10 +1692,10 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionLoggableClass.call","exception":{"message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"responsetime":0}: Payment declined for order 1042
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionLoggableClass.call","exception":{"message":"Payment declined for order 1042","orderId":"1042","cardNumber":"4111********1111","declineCode":"05"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `Payment declined for order 1042` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -1817,25 +1760,22 @@ void call() {
 }
 ```
 
-**Expected:** The `PaymentException` rule applies: `exception.message` and a `stacktrace` with the message.
+**Expected:** The `PaymentException` rule applies: a `stacktrace` with the message `card declined`, and no `exception` node.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionPerType.call","exception":{"message":"card declined"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException","message":"card declined","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionPerType.call","stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException","message":"card declined","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionPerType.call",
-  "exception": {
-    "message": "card declined"
-  },
   "stacktrace": {
     "exception": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException",
     "message": "card declined",
@@ -1871,7 +1811,7 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionOverEmptyLogException.call","exception":{"message":"boom"},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionOverEmptyLogException.call","responsetime":0}: boom
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
@@ -1880,9 +1820,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionOverEmptyLogException.call",
-  "exception": {
-    "message": "boom"
-  },
   "responsetime": 0
 }
 ```
@@ -1905,7 +1842,7 @@ void call() {
 
 (nothing logged)
 
-## 44. `onException_classNameAndMessage_classNameThenMessage` — ✅
+## 44. `onException_classNameAndMessage_classInExceptionAndMessageInLog` — ✅
 
 **Setup:**
 
@@ -1917,14 +1854,14 @@ void call() {
 }
 ```
 
-**Expected:** `exception` has both the `class` (`java.lang.IllegalStateException`) and the `message` (`boom`), as separate fields.
+**Expected:** `exception` has the `class`, and the message `boom` is the log message: neither EXCEPTION nor STACK_TRACE is selected, so there is no container for it.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameAndMessage.call","exception":{"class":"java.lang.IllegalStateException","message":"boom"},"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionClassNameAndMessage.call","exception":{"class":"java.lang.IllegalStateException"},"responsetime":0}: boom
 ```
 
 **`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
@@ -1934,8 +1871,7 @@ void call() {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "OnExceptionClassNameAndMessage.call",
   "exception": {
-    "class": "java.lang.IllegalStateException",
-    "message": "boom"
+    "class": "java.lang.IllegalStateException"
   },
   "responsetime": 0
 }
@@ -1952,7 +1888,7 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void child() {
     throw new PaymentException("card declined");
 }
@@ -1965,10 +1901,10 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentEmptyDetail.call","called":[{"method":"MessageOnly.call","exception":{"message":"card declined"},"responsetime":0}],"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentEmptyDetail.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -1976,7 +1912,7 @@ void child() {
   "method": "OnExceptionParentEmptyDetail.call",
   "called": [
     {
-      "method": "MessageOnly.call",
+      "method": "MessageInException.call",
       "exception": {
         "message": "card declined"
       },
@@ -1998,7 +1934,7 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void child() {
     throw new PaymentException("card declined");
 }
@@ -2011,10 +1947,10 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentClassName.call","called":[{"method":"MessageOnly.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException"},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentClassName.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -2022,7 +1958,7 @@ void child() {
   "method": "OnExceptionParentClassName.call",
   "called": [
     {
-      "method": "MessageOnly.call",
+      "method": "MessageInException.call",
       "exception": {
         "message": "card declined"
       },
@@ -2047,7 +1983,7 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void child() {
     throw new PaymentException("card declined");
 }
@@ -2060,10 +1996,10 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentOtherType.call","called":[{"method":"MessageOnly.call","exception":{"message":"card declined"},"responsetime":0}],"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionParentOtherType.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -2071,7 +2007,7 @@ void child() {
   "method": "OnExceptionParentOtherType.call",
   "called": [
     {
-      "method": "MessageOnly.call",
+      "method": "MessageInException.call",
       "exception": {
         "message": "card declined"
       },
@@ -2092,7 +2028,7 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void child() {
     throw new IllegalStateException("boom");
 }
@@ -2105,10 +2041,10 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"MessageOnly.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"MessageInException.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -2116,7 +2052,7 @@ void child() {
   "method": "DefaultDetail.call",
   "called": [
     {
-      "method": "MessageOnly.call",
+      "method": "MessageInException.call",
       "exception": {
         "message": "boom"
       },
@@ -2127,34 +2063,34 @@ void child() {
 }
 ```
 
-## 49. `parentWithMatchingOnException_exceptionNodeOnBothItemsButMessageOnlyOnce` — ✅
+## 49. `parentWithMatchingOnException_exceptionNodeOnBothItems` — ✅
 
 **Setup:**
 
 ```java
 @LoggableMethod
-@OnException(type = PaymentException.class, detail = {MESSAGE})
+@OnException(type = PaymentException.class, detail = {MESSAGE, EXCEPTION})
 void parent() {
     child();
 }
 
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void child() {
     throw new PaymentException("card declined");
 }
 ```
 
-**Expected:** The exception is recorded on the child and on the parent (two `exception` nodes); the log message holds it once.
+**Expected:** The exception is recorded on the child and on the parent (two `exception` nodes); the log message is empty, because both carry the message.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionMessageForPayment.call","called":[{"method":"MessageOnly.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"message":"card declined"},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"OnExceptionMessageForPayment.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"message":"card declined"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -2162,7 +2098,7 @@ void child() {
   "method": "OnExceptionMessageForPayment.call",
   "called": [
     {
-      "method": "MessageOnly.call",
+      "method": "MessageInException.call",
       "exception": {
         "message": "card declined"
       },
@@ -2181,7 +2117,7 @@ void child() {
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void parent() {
     try {
         child();
@@ -2190,7 +2126,7 @@ void parent() {
     }
 }
 
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void child() {
     throw new PaymentException("card declined");
 }
@@ -2203,18 +2139,18 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","called":[{"method":"MessageOnly.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"MessageInException.call","exception":{"message":"card declined"},"responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
-  "method": "MessageOnly.call",
+  "method": "MessageInException.call",
   "called": [
     {
-      "method": "MessageOnly.call",
+      "method": "MessageInException.call",
       "exception": {
         "message": "card declined"
       },
@@ -2233,7 +2169,7 @@ void child() {
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void parent() {
     try {
         child();
@@ -2248,28 +2184,25 @@ void child() {
 }
 ```
 
-**Expected:** Child exception is still logged under the child (`called`), and the parent logs its own exception. Two `exception` nodes: the child's `card declined` and the parent's `order failed`. The log message is the first one, `card declined`: messages are not joined.
+**Expected:** Child exception is still logged under the child (`called`), and the parent logs its own exception. The parent's `exception.message` is `order failed` and the child's `stacktrace.message` is `card declined`; the log message is empty because both are in the output.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","called":[{"method":"MessageAndCause.call","exception":{"message":"card declined"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException","message":"card declined","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: card declined
+{"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"MessageAndCause.call","stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException","message":"card declined","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `card declined` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
-  "method": "MessageOnly.call",
+  "method": "MessageInException.call",
   "called": [
     {
       "method": "MessageAndCause.call",
-      "exception": {
-        "message": "card declined"
-      },
       "stacktrace": {
         "exception": "ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$PaymentException",
         "message": "card declined",
@@ -2297,7 +2230,7 @@ void child() {
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void parent() {
     try {
         child();
@@ -2319,15 +2252,15 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","called":[{"method":"NoDetail.call","responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: order failed
+{"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"NoDetail.call","responsetime":0}],"exception":{"message":"order failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `order failed` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
-  "method": "MessageOnly.call",
+  "method": "MessageInException.call",
   "called": [
     {
       "method": "NoDetail.call",
@@ -2356,7 +2289,7 @@ void parent() {
     child();
 }
 
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void child() {
     throw new IllegalStateException("boom");
 }
@@ -2369,10 +2302,10 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"DefaultDetail.call","called":[{"method":"MessageOnly.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}],"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"DefaultDetail.call","called":[{"method":"MessageInException.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -2383,7 +2316,7 @@ void child() {
       "method": "DefaultDetail.call",
       "called": [
         {
-          "method": "MessageOnly.call",
+          "method": "MessageInException.call",
           "exception": {
             "message": "boom"
           },
@@ -2424,7 +2357,7 @@ void child() {
 **Setup:**
 
 ```java
-@LoggableMethod(logException = {MESSAGE})
+@LoggableMethod(logException = {MESSAGE, EXCEPTION})
 void parent() {
     try {
         child();
@@ -2446,15 +2379,15 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","called":[{"method":"NoDetail.call","responsetime":0}],"exception":{"message":"outer failed"},"responsetime":0}: outer failed
+{"ts":"2018-06-14T18:13:20Z","method":"MessageInException.call","called":[{"method":"NoDetail.call","responsetime":0}],"exception":{"message":"outer failed"},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `outer failed` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
-  "method": "MessageOnly.call",
+  "method": "MessageInException.call",
   "called": [
     {
       "method": "NoDetail.call",
@@ -2475,7 +2408,7 @@ void child() {
 ```java
 // ExceptionDetailStrategy bean (global rules)
 ExceptionDetailRules.builder()
-    .on(IllegalStateException.class, MESSAGE)
+    .on(IllegalStateException.class, MESSAGE, EXCEPTION)
     .build();
 
 @LoggableMethod
@@ -2496,10 +2429,10 @@ void child() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"DefaultDetail.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}: boom
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","called":[{"method":"DefaultDetail.call","exception":{"message":"boom"},"responsetime":0}],"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `boom` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -2536,10 +2469,10 @@ void call() {
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException","message":"secret failure","code":"X-42"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException","message":"secret failure","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: secret failure
+{"ts":"2018-06-14T18:13:20Z","method":"DefaultDetail.call","exception":{"class":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException","message":"secret failure","code":"X-42"},"stacktrace":{"exception":"ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest$SecretException","message":"secret failure","frames":[{"class":"ie.bitstep.mango.spring.logging.internal.AspectLoggerDelegate","method":"doLoggableMethod","file":"AspectLoggerDelegate.java","line":228}]},"responsetime":0}: 
 ```
 
-**`MapLoggerAdapter`**, the log message is `secret failure` and the structured fields are:
+**`MapLoggerAdapter`**, the log message is empty and the structured fields are:
 
 ```json
 {
@@ -2611,14 +2544,14 @@ void call() {
 }
 ```
 
-**Expected:** `exception` has only the `message`; `X-42` appears nowhere.
+**Expected:** The message `secret failure` is the log message; there is no `exception` node, and `X-42` appears nowhere.
 
 **Log output:**
 
 **`DefaultLoggerAdapter`**, the logged line:
 
 ```json
-{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","exception":{"message":"secret failure"},"responsetime":0}: secret failure
+{"ts":"2018-06-14T18:13:20Z","method":"MessageOnly.call","responsetime":0}: secret failure
 ```
 
 **`MapLoggerAdapter`**, the log message is `secret failure` and the structured fields are:
@@ -2627,9 +2560,6 @@ void call() {
 {
   "logId": "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41",
   "method": "MessageOnly.call",
-  "exception": {
-    "message": "secret failure"
-  },
   "responsetime": 0
 }
 ```
@@ -2670,4 +2600,4 @@ void call() {
 
 ---
 
-Other unit tests for the same functionality (assert on mocks or contexts, no log output): `DiagnosticContextExceptionDedupeTest` (20 tests, all pass), `AspectExceptionDedupeTest` (5 tests, all pass), `ExceptionDetailResolverTest` (13 tests, all pass), `ExceptionDetailStrategyTest` (11 tests, all pass), `DiagnosticContextLoggerExceptionDetailTest` (11 tests, all pass), `DiagnosticContextItemExceptionDetailTest` (26 tests, all pass).
+Other unit tests for the same functionality (assert on mocks or contexts, no log output): `DiagnosticContextExceptionDedupeTest` (20 tests, all pass), `AspectExceptionDedupeTest` (5 tests, all pass), `ExceptionDetailResolverTest` (13 tests, all pass), `ExceptionDetailStrategyTest` (11 tests, all pass), `DiagnosticContextLoggerExceptionDetailTest` (15 tests, all pass), `DiagnosticContextItemExceptionDetailTest` (26 tests, all pass).

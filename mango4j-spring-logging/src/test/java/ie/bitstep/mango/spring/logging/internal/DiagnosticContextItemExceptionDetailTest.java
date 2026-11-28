@@ -140,11 +140,10 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void loggableClassException_messageOnly_noClassAndNoExceptionFields() throws Exception {
+	void loggableClassException_messageOnly_nothingInTheItem() throws Exception {
 		Map<String, Object> loggable = loggable("messageOnly", new SecretException("X-42"));
 
-		assertThat(exceptionOf(loggable)).containsExactly(Map.entry("message", "failed"));
-		assertThat(loggable).doesNotContainKey("stacktrace");
+		assertThat(loggable).doesNotContainKeys("exception", "stacktrace");    // the message goes to the log message, not to the item
 		assertThat(LoggerMapper.loggableToJsonString(loggable)).doesNotContain("X-42");
 	}
 
@@ -157,11 +156,11 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void messageAndStackTrace_messageIsInExceptionAndTrace_butNoFieldsOrClass() throws Exception {
+	void messageAndStackTrace_messageIsInTheTraceOnly() throws Exception {
 		Map<String, Object> loggable = loggable("messageAndStackTrace", new SecretException("X-42"));
 
-		assertThat(exceptionOf(loggable)).containsExactly(Map.entry("message", "failed"));
-		assertThat(loggable).containsKey("stacktrace");
+		assertThat(loggable).doesNotContainKey("exception");
+		assertThat(traceObject(loggable)).containsEntry("message", "failed");
 	}
 
 	/** the stack trace object of an item, or a cause object (which is itself a stack trace object) */
@@ -220,10 +219,11 @@ class DiagnosticContextItemExceptionDetailTest {
 	}
 
 	@Test
-	void stackTrace_withMessageSelected_messageIsInTheExceptionAndTheTrace() throws Exception {
+	void stackTrace_withMessageSelected_messageIsInTheTrace() throws Exception {
 		Map<String, Object> loggable = loggable("messageAndStackTrace", new RuntimeException("outer-msg"));
 
-		assertThat(exceptionOf(loggable)).containsEntry("message", "outer-msg");
+		assertThat(loggable).doesNotContainKey("exception");
+		assertThat(traceObject(loggable)).containsEntry("message", "outer-msg");
 		assertThat(stackTraceOf(loggable).get(0)).contains("outer-msg");
 	}
 
@@ -265,7 +265,7 @@ class DiagnosticContextItemExceptionDetailTest {
 
 		Map<String, Object> loggable = loggable("messageCauseStackTrace", ex);
 
-		assertThat(exceptionOf(loggable)).containsEntry("message", "outer");
+		assertThat(traceObject(loggable)).containsEntry("message", "outer");
 		assertThat(causeOf(loggable)).containsEntry("message", "middle");
 		assertThat(causeOf(causeOf(loggable))).containsEntry("message", "inner");
 		assertThat(causeOf(causeOf(causeOf(loggable)))).isNull();
@@ -277,15 +277,14 @@ class DiagnosticContextItemExceptionDetailTest {
 
 		Map<String, Object> loggable = loggable("messageAndCause", ex);
 
-		assertThat(exceptionOf(loggable)).containsEntry("message", "outer");
-		assertThat(loggable).doesNotContainKeys("stacktrace", "cause");
+		assertThat(loggable).doesNotContainKeys("exception", "stacktrace", "cause");    // no EXCEPTION or STACK_TRACE: the log message carries it
 	}
 
 	@Test
 	void cause_selectedButNoCause_noCauseObject() throws Exception {
 		Map<String, Object> loggable = loggable("messageCauseStackTrace", new RuntimeException("outer"));
 
-		assertThat(exceptionOf(loggable)).containsEntry("message", "outer");
+		assertThat(traceObject(loggable)).containsEntry("message", "outer");
 		assertThat(causeOf(loggable)).isNull();
 		assertThat(traceObject(loggable)).doesNotContainKey("cause");
 	}
@@ -336,7 +335,8 @@ class DiagnosticContextItemExceptionDetailTest {
 
 		Map<String, Object> loggable = loggable("messageCauseStackTrace", a);
 
-		assertThat(exceptionOf(loggable)).containsEntry("message", "a");
+		assertThat(loggable).doesNotContainKey("exception");    // no EXCEPTION: the message is in the stack trace
+		assertThat(traceObject(loggable)).containsEntry("message", "a");
 		assertThat(causeOf(loggable)).containsEntry("message", "b").doesNotContainKey("cause");
 	}
 

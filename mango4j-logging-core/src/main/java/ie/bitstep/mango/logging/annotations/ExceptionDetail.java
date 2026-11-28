@@ -5,10 +5,11 @@ package ie.bitstep.mango.logging.annotations;
  * and {@link LoggableMethod#logException()}.
  * <ul>
  *   <li>{@link #CLASS_NAME} logs the exception class as {@code exception.class}.</li>
- *   <li>{@link #MESSAGE} logs the (sanitised) exception message as {@code exception.message}, and as
- *   {@code stacktrace.message} with {@link #STACK_TRACE}. An exception without its own message logs none.</li>
- *   <li>{@link #EXCEPTION} adds the exception's {@code @LoggableField}s to {@code exception}
- *   (only for exception classes annotated {@code @LoggableClass}).</li>
+ *   <li>{@link #MESSAGE} logs the (sanitised) exception message: as {@code exception.message} with
+ *   {@link #EXCEPTION}, as {@code stacktrace.message} with {@link #STACK_TRACE}, and as the log message when neither
+ *   is selected. An exception without a message of its own logs none.</li>
+ *   <li>{@link #EXCEPTION} logs the {@code exception} object: with {@link #MESSAGE} it holds the message, and for
+ *   exception classes annotated {@code @LoggableClass} it also holds the {@code @LoggableField}s.</li>
  *   <li>{@link #STACK_TRACE} logs the stack trace as {@code stacktrace}; {@link #CAUSE} nests the cause chain in it.</li>
  * </ul>
  */

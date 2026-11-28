@@ -199,7 +199,7 @@ class DiagnosticContextLoggerTest {
 		captured.remove(DiagnosticContext.LOG_KEY_TIMESTAMP);
 
 		assertThat(LoggerMapper.loggableToJsonString(captured)).isEqualTo("{\"method\":\"DiagnosticContextLoggerTest.setup\"}");
-		assertThat(messageCaptor.getValue()).isEqualTo("failed");
+		assertThat(messageCaptor.getValue()).isEmpty();    // the default detail puts the message in exception and stacktrace
 	}
 
 	@Test

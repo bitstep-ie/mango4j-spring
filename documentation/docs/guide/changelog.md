@@ -12,6 +12,6 @@
  * **Breaking:** `logException = true|false` is replaced by the array (`false` is `{}`); `stacktrace` is now an object
    (`exception`, `message`, `frames`, `cause`) instead of a list of lines; there is no `reason` field: the
    class, the message and the fields of a `@LoggableClass` exception are in one `exception` object (`class`, `message`,
-   then the fields), and the log message is the message of the first exception that selects `MESSAGE` (empty without it) instead of the
-   texts joined with `; `; exceptions are
+   then the fields), and the log message is the message of the first exception that selects `MESSAGE` but neither `EXCEPTION` nor
+   `STACK_TRACE` (empty otherwise) instead of the texts joined with `; `; exceptions are
    recorded on the method that threw them, not on the root method

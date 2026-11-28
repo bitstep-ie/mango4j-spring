@@ -154,6 +154,12 @@ class ExceptionLoggingScenariosTest {
 		}
 	}
 
+	public static class MessageInException {
+		@LoggableMethod(logException = {MESSAGE, EXCEPTION})
+		public void call() {
+		}
+	}
+
 	public static class ExceptionFieldsOnly {
 		@LoggableMethod(logException = {EXCEPTION})
 		public void call() {
@@ -287,7 +293,7 @@ class ExceptionLoggingScenariosTest {
 
 	public static class OnExceptionMessageForPayment {
 		@LoggableMethod
-		@OnException(type = PaymentException.class, detail = {MESSAGE})
+		@OnException(type = PaymentException.class, detail = {MESSAGE, EXCEPTION})
 		public void call() {
 		}
 	}
@@ -443,6 +449,12 @@ class ExceptionLoggingScenariosTest {
 		return (Map<String, Object>) node.get("exception");
 	}
 
+	/** the stack trace object of a log entry (where STACK_TRACE puts the message) */
+	@SuppressWarnings("unchecked")
+	private static Map<String, Object> traceOf(Map<String, Object> node) {
+		return (Map<String, Object>) node.get("stacktrace");
+	}
+
 	@SuppressWarnings("unchecked")
 	private Map<String, Object> logMap() {
 		return new ObjectMapper().readValue(only(), Map.class);
@@ -492,7 +504,7 @@ class ExceptionLoggingScenariosTest {
 		run(new IllegalStateException("boom", new IllegalArgumentException("inner")), Hop.of(new DefaultDetail()));
 
 		assertThat(logged.get(0).level()).isEqualTo(Level.ERROR);
-		assertThat(logged.get(0).message()).isEqualTo("boom");
+		assertThat(logged.get(0).message()).isEmpty();    // EXCEPTION and STACK_TRACE carry the message
 		Map<String, Object> log = logMap();
 		assertThat(exceptionOf(log)).containsEntry("message", "boom");
 		assertThat(log).containsKey("stacktrace");
@@ -520,7 +532,7 @@ class ExceptionLoggingScenariosTest {
 		run(new IllegalStateException("boom", new IllegalArgumentException("inner")), Hop.of(new MessageOnly()));
 
 		assertThat(logged.get(0).message()).isEqualTo("boom");
-		assertThat(only()).contains("\"exception\":{\"message\":\"boom\"}").doesNotContain("inner").doesNotContain("\"stacktrace\"");
+		assertThat(only()).doesNotContain("\"exception\"").doesNotContain("inner").doesNotContain("\"stacktrace\"");
 	}
 
 	@Test
@@ -542,7 +554,7 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
-	void singleMethod_messageAndStackTrace_messageShownInTraceAndException() throws Throwable {
+	void singleMethod_messageAndStackTrace_messageIsInTheStackTraceOnly() throws Throwable {
 		run(new IllegalStateException("boom-MSG", new IllegalArgumentException("inner-MSG")), Hop.of(new MessageAndStackTrace()));
 
 		Map<String, Object> log = logMap();
@@ -587,9 +599,9 @@ class ExceptionLoggingScenariosTest {
 	void cause_messageAndCause_causeIsNestedInTheStackTraceWithItsOwnMessage() throws Throwable {
 		run(new IllegalStateException("boom", new IllegalArgumentException("inner")), Hop.of(new ReasonCauseStackTrace()));
 
-		assertThat(logged.get(0).message()).isEqualTo("boom");
+		assertThat(logged.get(0).message()).isEmpty();    // the message is in the stack trace
 		Map<String, Object> log = logMap();
-		assertThat(exceptionOf(log)).containsEntry("message", "boom");
+		assertThat(traceOf(log)).containsEntry("message", "boom");
 		assertThat(log).doesNotContainKey("cause");
 		assertThat(causeOf(log)).containsEntry("message", "inner").containsKey("frames");
 	}
@@ -598,9 +610,8 @@ class ExceptionLoggingScenariosTest {
 	void cause_withoutStackTrace_doesNothing() throws Throwable {
 		run(new IllegalStateException("boom", new IllegalArgumentException("inner")), Hop.of(new ReasonAndCause()));
 
-		assertThat(logged.get(0).message()).isEqualTo("boom");
-		assertThat(exceptionOf(logMap())).containsEntry("message", "boom");
-		assertThat(logMap()).doesNotContainKeys("stacktrace", "cause");
+		assertThat(logged.get(0).message()).isEqualTo("boom");    // neither EXCEPTION nor STACK_TRACE: the log message
+		assertThat(logMap()).doesNotContainKeys("exception", "stacktrace", "cause");
 		assertThat(only()).doesNotContain("inner");
 	}
 
@@ -610,7 +621,8 @@ class ExceptionLoggingScenariosTest {
 			Hop.of(new MessageAndCause()));
 
 		Map<String, Object> log = logMap();
-		assertThat(exceptionOf(log)).containsEntry("message", "outer");
+		assertThat(log).doesNotContainKey("exception");
+		assertThat(traceOf(log)).containsEntry("message", "outer");
 		assertThat(causeOf(log)).containsEntry("message", "middle");
 		assertThat(causeOf(causeOf(log))).containsEntry("message", "inner");
 		assertThat(causeOf(causeOf(causeOf(log)))).isNull();
@@ -627,7 +639,7 @@ class ExceptionLoggingScenariosTest {
 	void cause_selectedButExceptionHasNoCause_nothingAppended() throws Throwable {
 		run(new IllegalStateException("boom"), Hop.of(new DefaultDetail()));
 
-		assertThat(logged.get(0).message()).isEqualTo("boom");
+		assertThat(logged.get(0).message()).isEmpty();
 		assertThat(only()).contains("\"exception\":{\"class\":\"java.lang.IllegalStateException\",\"message\":\"boom\"}")
 			.doesNotContain("Cause:").doesNotContain("Caused by");
 	}
@@ -708,9 +720,9 @@ class ExceptionLoggingScenariosTest {
 	void singleMethod_messageAndCause_causeIsNestedInTheStackTrace() throws Throwable {
 		run(new IllegalStateException("boom", new IllegalArgumentException("inner")), Hop.of(new MessageAndCause()));
 
-		assertThat(logged.get(0).message()).isEqualTo("boom");
+		assertThat(logged.get(0).message()).isEmpty();
 		Map<String, Object> log = logMap();
-		assertThat(exceptionOf(log)).containsEntry("message", "boom");
+		assertThat(traceOf(log)).containsEntry("message", "boom");
 		assertThat(log).doesNotContainKey("cause");
 		assertThat(causeOf(log)).containsEntry("message", "inner");
 		assertThat(trace(causeOf(log)).get(0)).isEqualTo("java.lang.IllegalArgumentException: inner");
@@ -788,8 +800,7 @@ class ExceptionLoggingScenariosTest {
 		run(new IOException("disk full"), Hop.of(new OnExceptionCatchAll()));
 
 		assertThat(logged.get(0).message()).isEqualTo("disk full");
-		assertThat(exceptionOf(logMap())).containsEntry("message", "disk full");
-		assertThat(logMap()).doesNotContainKey("stacktrace");
+		assertThat(logMap()).doesNotContainKeys("exception", "stacktrace");
 	}
 
 	@Test
@@ -819,8 +830,7 @@ class ExceptionLoggingScenariosTest {
 		run(new PaymentException("card declined"), Hop.of(new OnExceptionNearestSuperclass()));
 
 		assertThat(logged.get(0).message()).isEqualTo("card declined");
-		assertThat(exceptionOf(logMap())).containsEntry("message", "card declined");
-		assertThat(logMap()).doesNotContainKey("stacktrace");   // RuntimeException's rule, not Exception's
+		assertThat(logMap()).doesNotContainKeys("exception", "stacktrace");   // RuntimeException's rule, not Exception's
 	}
 
 	@Test
@@ -852,7 +862,8 @@ class ExceptionLoggingScenariosTest {
 		run(new IOException("disk full", new IllegalStateException("device lost")), Hop.of(new OnExceptionFullDetail()));
 
 		Map<String, Object> log = logMap();
-		assertThat(exceptionOf(log)).containsEntry("message", "disk full");
+		assertThat(log).doesNotContainKey("exception");
+		assertThat(traceOf(log)).containsEntry("message", "disk full");
 		assertThat(trace(log).get(0)).isEqualTo("java.io.IOException: disk full");
 		assertThat(causeOf(log)).containsEntry("message", "device lost");
 		assertThat(trace(causeOf(log)).get(0)).isEqualTo("java.lang.IllegalStateException: device lost");
@@ -883,7 +894,9 @@ class ExceptionLoggingScenariosTest {
 		run(new PaymentException("card declined"), Hop.of(new OnExceptionPerType()));
 
 		Map<String, Object> log = logMap();
-		assertThat(exceptionOf(log)).containsEntry("message", "card declined");
+		assertThat(logged.get(0).message()).isEmpty();
+		assertThat(log).doesNotContainKey("exception");
+		assertThat(traceOf(log)).containsEntry("message", "card declined");
 		assertThat(trace(log).get(0)).endsWith("PaymentException: card declined");
 	}
 
@@ -902,38 +915,37 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
-	void onException_classNameAndMessage_classNameThenMessage() throws Throwable {
+	void onException_classNameAndMessage_classInExceptionAndMessageInLog() throws Throwable {
 		run(new IllegalStateException("boom"), Hop.of(new OnExceptionClassNameAndMessage()));
 
 		assertThat(logged.get(0).message()).isEqualTo("boom");
-		assertThat(exceptionOf(logMap())).containsExactly(
-			Map.entry("class", "java.lang.IllegalStateException"), Map.entry("message", "boom"));
+		assertThat(exceptionOf(logMap())).containsExactly(Map.entry("class", "java.lang.IllegalStateException"));    // the message is the log message
 	}
 
 	@Test
 	void onException_parentOptsInWithEmptyDetail_onlyTheChildShowsTheException() throws Throwable {
-		run(new PaymentException("card declined"), Hop.of(new OnExceptionParentEmptyDetail()), Hop.of(new MessageOnly()));
+		run(new PaymentException("card declined"), Hop.of(new OnExceptionParentEmptyDetail()), Hop.of(new MessageInException()));
 
 		assertThat(logged).hasSize(1);
-		assertThat(logged.get(0).message()).isEqualTo("card declined");
+		assertThat(logged.get(0).message()).isEmpty();    // the child's message is in its exception object
 		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(1);    // the child's; the parent logs nothing for it
 	}
 
 	@Test
 	void onException_parentOptsInWithDifferentDetail_eachItemUsesItsOwnDetail() throws Throwable {
-		run(new PaymentException("card declined"), Hop.of(new OnExceptionParentClassName()), Hop.of(new MessageOnly()));
+		run(new PaymentException("card declined"), Hop.of(new OnExceptionParentClassName()), Hop.of(new MessageInException()));
 
 		Map<String, Object> log = logMap();
 		assertThat(exceptionOf(log)).containsEntry("class", PaymentException.class.getName());    // parent: class name
 		@SuppressWarnings("unchecked")
 		List<Map<String, Object>> called = (List<Map<String, Object>>) log.get("called");
 		assertThat(exceptionOf(called.get(0))).containsEntry("message", "card declined");           // child: message
-		assertThat(logged.get(0).message()).isEqualTo("card declined");
+		assertThat(logged.get(0).message()).isEmpty();
 	}
 
 	@Test
 	void onException_parentRuleForAnotherType_doesNotOptIn_childExceptionStaysOnTheChild() throws Throwable {
-		run(new PaymentException("card declined"), Hop.of(new OnExceptionParentOtherType()), Hop.of(new MessageOnly()));
+		run(new PaymentException("card declined"), Hop.of(new OnExceptionParentOtherType()), Hop.of(new MessageInException()));
 
 		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(1);
 		assertThat(logMap()).doesNotContainKey("exception");
@@ -943,7 +955,7 @@ class ExceptionLoggingScenariosTest {
 
 	@Test
 	void parentPropagatesChildException_loggedOnceAtChild() throws Throwable {
-		run(new IllegalStateException("boom"), Hop.of(new DefaultDetail()), Hop.of(new MessageOnly()));
+		run(new IllegalStateException("boom"), Hop.of(new DefaultDetail()), Hop.of(new MessageInException()));
 
 		assertThat(logged).hasSize(1);
 		assertThat(only()).contains("\"called\"").contains("\"exception\":{\"message\":\"boom\"}");
@@ -951,19 +963,19 @@ class ExceptionLoggingScenariosTest {
 	}
 
 	@Test
-	void parentWithMatchingOnException_exceptionNodeOnBothItemsButMessageOnlyOnce() throws Throwable {
-		run(new PaymentException("card declined"), Hop.of(new OnExceptionMessageForPayment()), Hop.of(new MessageOnly()));
+	void parentWithMatchingOnException_exceptionNodeOnBothItems() throws Throwable {
+		run(new PaymentException("card declined"), Hop.of(new OnExceptionMessageForPayment()), Hop.of(new MessageInException()));
 
 		assertThat(logged).hasSize(1);
-		assertThat(logged.get(0).message()).isEqualTo("card declined");    // the same exception recorded twice gives the message once
-		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(2);    // but it is recorded on the child and the parent
+		assertThat(logged.get(0).message()).isEmpty();    // the message is in both exception objects
+		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(2);    // recorded on the child and the parent
 	}
 
 	@Test
 	void parentWrapsChildException_wrapperLoggedByParentAndChildKeepsOriginal() throws Throwable {
 		run(new PaymentException("card declined"),
-			Hop.wrapping(new MessageOnly(), t -> new RuntimeException("order failed", t)),
-			Hop.of(new MessageOnly()));
+			Hop.wrapping(new MessageInException(), t -> new RuntimeException("order failed", t)),
+			Hop.of(new MessageInException()));
 
 		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(2);
 		assertThat(only()).contains("order failed").contains("card declined");
@@ -972,32 +984,32 @@ class ExceptionLoggingScenariosTest {
 	@Test
 	void parentThrowsUnrelatedExceptionWithoutCause_childDetailsStillLogged() throws Throwable {
 		run(new PaymentException("card declined"),
-			Hop.wrapping(new MessageOnly(), t -> new IllegalStateException("order failed")),    // no cause: child exception is dropped
+			Hop.wrapping(new MessageInException(), t -> new IllegalStateException("order failed")),    // no cause: child exception is dropped
 			Hop.of(new MessageAndCause()));
 
 		assertThat(logged).hasSize(1);
-		assertThat(logged.get(0).message()).isEqualTo("card declined");    // the first exception with MESSAGE: the child's, not joined with the parent's
+		assertThat(logged.get(0).message()).isEmpty();    // both messages are in the output already
 		Map<String, Object> log = logMap();
 		assertThat(exceptionOf(log)).containsEntry("message", "order failed");                  // the parent's own exception
 		@SuppressWarnings("unchecked")
 		List<Map<String, Object>> called = (List<Map<String, Object>>) log.get("called");
-		assertThat(exceptionOf(called.get(0))).containsEntry("message", "card declined");        // the child's exception is still logged under the child
+		assertThat(traceOf(called.get(0))).containsEntry("message", "card declined");            // the child's exception is still logged under the child
 	}
 
 	@Test
 	void childWithEmptyDetailParentThrowsUnrelatedException_onlyParentExceptionLogged() throws Throwable {
 		run(new PaymentException("card-secret"),
-			Hop.wrapping(new MessageOnly(), t -> new IllegalStateException("order failed")),
+			Hop.wrapping(new MessageInException(), t -> new IllegalStateException("order failed")),
 			Hop.of(new NoDetail()));
 
 		assertThat(logged).hasSize(1);
-		assertThat(logged.get(0).message()).isEqualTo("order failed");
+		assertThat(exceptionOf(logMap())).containsEntry("message", "order failed");
 		assertThat(only()).doesNotContain("card-secret");
 	}
 
 	@Test
 	void exceptionPropagatesThroughTwoParents_loggedOnce() throws Throwable {
-		run(new IllegalStateException("boom"), Hop.of(new DefaultDetail()), Hop.of(new DefaultDetail()), Hop.of(new MessageOnly()));
+		run(new IllegalStateException("boom"), Hop.of(new DefaultDetail()), Hop.of(new DefaultDetail()), Hop.of(new MessageInException()));
 
 		assertThat(countOccurrences(only(), "\"exception\":{")).isEqualTo(1);
 	}
@@ -1012,14 +1024,14 @@ class ExceptionLoggingScenariosTest {
 	@Test
 	void childWithEmptyDetailWrappedByParent_wrapperIsLogged() throws Throwable {
 		run(new IllegalStateException("inner-boom"),
-			Hop.wrapping(new MessageOnly(), t -> new RuntimeException("outer failed", t)),
+			Hop.wrapping(new MessageInException(), t -> new RuntimeException("outer failed", t)),
 			Hop.of(new NoDetail()));
 
-		assertThat(logged.get(0).message()).isEqualTo("outer failed");
+		assertThat(exceptionOf(logMap())).containsEntry("message", "outer failed");
 	}
 
 	@Test
-	void globalRuleDoesNotMakeParentRerecordChildException() throws Throwable {ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IllegalStateException.class, MESSAGE).build());
+	void globalRuleDoesNotMakeParentRerecordChildException() throws Throwable {ExceptionDetailResolver.setStrategy(ExceptionDetailRules.builder().on(IllegalStateException.class, MESSAGE, EXCEPTION).build());
 
 		run(new IllegalStateException("boom"), Hop.of(new DefaultDetail()), Hop.of(new DefaultDetail()));
 
@@ -1048,7 +1060,8 @@ class ExceptionLoggingScenariosTest {
 	void loggableClassException_messageOnly_messageWithoutFields() throws Throwable {
 		run(new SecretException("X-42"), Hop.of(new MessageOnly()));
 
-		assertThat(only()).contains("\"exception\":{\"message\":\"secret failure\"}").doesNotContain("X-42");
+		assertThat(logged.get(0).message()).isEqualTo("secret failure");
+		assertThat(only()).doesNotContain("\"exception\"").doesNotContain("X-42");
 	}
 
 	@Test

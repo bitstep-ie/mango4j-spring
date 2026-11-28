@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -122,19 +123,25 @@ public class DiagnosticContextLogger {
 	}
 
 	/**
-	 * The text of the log entry: the message of the first exception, in the order they were recorded, whose resolved
-	 * detail includes MESSAGE and that has a message of its own. Exceptions are not joined, and an exception whose
-	 * detail leaves MESSAGE out never contributes, so an entry whose exceptions do not log messages has an empty text.
-	 * A wrapper that does not log its message does not hide the message of an exception inside the entry that does.
+	 * The text of the log entry: the message of the first exception, in the order they were recorded, whose message
+	 * would otherwise not be logged. MESSAGE puts the message into the {@code exception} object (with EXCEPTION) and
+	 * into the {@code stacktrace} (with STACK_TRACE); an exception that selects MESSAGE but neither of those has
+	 * nowhere to put it, so it becomes the log message. Messages are not joined. An exception that does not select
+	 * MESSAGE never contributes, so an entry without such an exception has an empty text.
 	 */
 	private static String logMessage(List<ThrowableInfo> logged) {
 		return logged.stream()
-			.filter(ti -> ExceptionDetailResolver.resolve(ti.getMethodInfo(), ti.getThrowable()).contains(ExceptionDetail.MESSAGE))
-			.map(ti -> ExceptionDetailResolver.message(ti.getThrowable()))
+			.map(ti -> messageWithoutContainer(ti))
 			.filter(Objects::nonNull)
 			.findFirst()
 			.map(LogUtils::toLogSafeValue)
 			.orElse("");
+	}
+
+	private static String messageWithoutContainer(ThrowableInfo ti) {
+		Set<ExceptionDetail> detail = ExceptionDetailResolver.resolve(ti.getMethodInfo(), ti.getThrowable());
+		boolean hasContainer = detail.contains(ExceptionDetail.EXCEPTION) || detail.contains(ExceptionDetail.STACK_TRACE);
+		return detail.contains(ExceptionDetail.MESSAGE) && !hasContainer ? ExceptionDetailResolver.message(ti.getThrowable()) : null;
 	}
 
 	Logger getLogger(DiagnosticContextItem dci) {

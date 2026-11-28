@@ -9,7 +9,7 @@ Elasticsearch and reads into a typed class.
 
 Out of the box a method that throws logs an `exception` object (the class, the message and, if its class is a
 `@LoggableClass`, its fields) and the stack trace with its causes. The log message, the text next to the structured
-data, is the exception's message when `MESSAGE` is selected, and empty otherwise.
+data, is empty here, because the message is already in `exception` and `stacktrace`.
 
 ```java
 @LoggableMethod
@@ -53,8 +53,8 @@ to least specific: [`@OnException`](#per-exception-type-onexception) on the meth
 | Value | Output key | What it logs |
 |---|---|---|
 | `CLASS_NAME` | `exception.class` | The exception class name. |
-| `MESSAGE` | `exception.message`, `stacktrace.message` | The (sanitised) message: in `exception` and, with `STACK_TRACE`, in the stack trace. An exception without a message of its own logs none. |
-| `EXCEPTION` | `exception` | The `@LoggableField` values of the exception that was thrown, with `@Mask` applied, if its class is a `@LoggableClass`. They sit in the same `exception` object as `class` and `message`. |
+| `MESSAGE` | `exception.message`, `stacktrace.message`, or the log message | The (sanitised) message. It goes into `exception` with `EXCEPTION` and into the stack trace with `STACK_TRACE`; with neither it becomes the log message. An exception without a message of its own logs none. |
+| `EXCEPTION` | `exception` | The `exception` object: with `MESSAGE` it holds the message, and for a `@LoggableClass` exception it also holds the `@LoggableField` values, with `@Mask` applied. They sit next to `class`. |
 | `STACK_TRACE` | `stacktrace` | The stack trace as an object: `exception`, `message`, `frames` and, with `CAUSE`, `cause`. |
 | `CAUSE` | `stacktrace.cause` | Nests the cause inside the stack trace object, up to 5 levels deep. Needs `STACK_TRACE`. |
 
@@ -170,9 +170,9 @@ Every key has one type at every depth, so the output can be indexed and read int
 
 | Key | Type | Present when |
 |---|---|---|
-| `exception` | object | At least one of `CLASS_NAME`, `MESSAGE` or `EXCEPTION` applies |
+| `exception` | object | `CLASS_NAME`, or `EXCEPTION` with something to show in it |
 | `exception.class` | string | `CLASS_NAME`: the class of the exception that was thrown |
-| `exception.message` | string | `MESSAGE`, and the exception has a message of its own |
+| `exception.message` | string | `EXCEPTION` and `MESSAGE`, and the exception has a message of its own |
 | `exception.<field>` | any | `EXCEPTION`, and the exception's class is a `@LoggableClass`: its `@LoggableField` values. A field named `class` or `message` cannot override those keys. |
 | `stacktrace` | object | `STACK_TRACE` |
 | `stacktrace.exception` | string | always: the exception class |
@@ -182,21 +182,26 @@ Every key has one type at every depth, so the output can be indexed and read int
 
 ### The log message
 
-The log message is the message of the first exception recorded in the entry whose detail includes `MESSAGE` and that
-has a message of its own. Messages are not joined. An exception whose detail leaves `MESSAGE` out never contributes
-its message, so with `{ CLASS_NAME }` the log message is empty and the message cannot reach the log through it. A
-wrapper that does not select `MESSAGE` does not hide the message of an exception in the same entry that does.
+`MESSAGE` puts the message where you asked for output: in `exception` with `EXCEPTION`, and in `stacktrace` with
+`STACK_TRACE`. If neither is selected there is nowhere to put it, and the message becomes the **log message**, so it
+is still logged:
+
+| Detail | Where the message goes |
+|---|---|
+| `{ MESSAGE }` | the log message |
+| `{ CLASS_NAME, MESSAGE }` | `exception.class`, and the message as the log message |
+| `{ MESSAGE, EXCEPTION }` | `exception.message` |
+| `{ MESSAGE, STACK_TRACE }` | `stacktrace.message` |
+| default | `exception.message` and `stacktrace.message`; the log message is empty |
+| `{ CLASS_NAME }` | nowhere: the message is not logged |
+
+When an entry holds several exceptions, the log message is the message of the first one that has no container for it,
+in the order they were recorded. Messages are not joined. An exception whose message is already in `exception` or
+`stacktrace` does not repeat it in the log message, and one that does not select `MESSAGE` never contributes.
 
 With the default adapter the log line is the JSON followed by `: ` and the log message. With `MapLoggerAdapter` the
-fields are structured arguments and the log message is passed separately. See the
-[scenarios](scenarios.md) for the exact output of both.
-
-* A message that the JDK derived from the cause, as in `new RuntimeException(cause)`, is not shown as the
-  exception's message, because it is the cause's.
-* Circular causes stop at the repeat. Suppressed exceptions are not logged.
-* The stack trace sanitisers (for example `IgnoredPackageSanitiser`) apply to every `frames` list.
-* `exception` describes the exception that was thrown. `stacktrace.exception` is a class name inside the stack
-  trace, and each nested `cause` has its own. They are different paths.
+fields are structured arguments and the log message is passed separately. The [scenarios](scenarios.md) show the
+exact output of both.
 
 ### Splunk
 
@@ -244,8 +249,9 @@ changes as listed below.
     * `logException = true` and `logException = false` no longer compile: use the default, or `{}`.
     * There is no `reason` field and no `REASON` detail value. The class name and the message are `exception.class`
       and `exception.message`, chosen with `CLASS_NAME` and `MESSAGE`.
-    * The log message is the message of the first exception that selects `MESSAGE`, not the class names and messages
-      of all of them joined with `; `. With no `MESSAGE` it is empty.
+    * The log message is no longer the class names and messages of all the exceptions joined with `; `. It is the
+      message of the first exception that selects `MESSAGE` but neither `EXCEPTION` nor `STACK_TRACE`, and empty
+      otherwise.
     * `stacktrace` is an object (`exception`, `message`, `frames`, `cause`), not a list of lines. There are no
       `Caused by:` or `Suppressed:` lines, and no `; Cause: ...` suffix on the message.
     * The fields of a `@LoggableClass` exception are in `exception`, next to `class` and `message`, and only for the

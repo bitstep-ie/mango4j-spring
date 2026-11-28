@@ -242,8 +242,8 @@ public class DiagnosticContextItem implements ToLoggable {
 
 	/**
 	 * What to log about the thrown exception: {@code exception} and {@code stacktrace}.
-	 * {@code exception} holds the {@code class} (CLASS_NAME), the {@code message} (MESSAGE) and the loggable fields of
-	 * a {@code @LoggableClass} exception (EXCEPTION). The stack trace is an object ({@code exception} = class,
+	 * {@code exception} holds the {@code class} (CLASS_NAME), the {@code message} (EXCEPTION with MESSAGE) and the
+	 * loggable fields of a {@code @LoggableClass} exception (EXCEPTION). The stack trace is an object ({@code exception} = class,
 	 * {@code message} with MESSAGE, {@code frames}) and, with CAUSE, a nested {@code cause} of the same shape, at most
 	 * {@link #MAX_CAUSE_DEPTH} levels deep. CAUSE has no effect without STACK_TRACE.
 	 */
@@ -265,8 +265,8 @@ public class DiagnosticContextItem implements ToLoggable {
 
 	/**
 	 * {@code {"class": "<fqcn>", "message": "...", <loggable fields...>}}: the class with CLASS_NAME, the message with
-	 * MESSAGE (when the exception has one) and the fields with EXCEPTION. A loggable field that happens to be called
-	 * "class" or "message" does not override them.
+	 * EXCEPTION and MESSAGE (when the exception has one) and the fields of a {@code @LoggableClass} exception with
+	 * EXCEPTION. A loggable field that happens to be called "class" or "message" does not override them.
 	 */
 	private static Map<String, Object> exceptionNode(Throwable t, Set<ExceptionDetail> details) {
 		Map<String, Object> exception = new LinkedHashMap<>();
@@ -275,7 +275,9 @@ public class DiagnosticContextItem implements ToLoggable {
 			exception.put(KEY_EXCEPTION_CLASS, t.getClass().getName());
 		}
 
-		if (details.contains(ExceptionDetail.MESSAGE)) {
+		// the message goes into the exception object with EXCEPTION and into the stack trace with STACK_TRACE; with
+		// neither it is the log message instead (see DiagnosticContextLogger)
+		if (details.contains(ExceptionDetail.EXCEPTION) && details.contains(ExceptionDetail.MESSAGE)) {
 			String message = ExceptionDetailResolver.message(t);
 			if (message != null) {
 				exception.put(KEY_EXCEPTION_MESSAGE, message);
