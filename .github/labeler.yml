@@ -1,4 +1,4 @@
-# 'documentation' label to any changes within 'documentation' and 'docs' folder or any subfolders
+# 'documentation' label to any changes within the 'docs' folder or any subfolders
 documentation:
   - changed-files:
       - any-glob-to-any-file: ['docs/**']
