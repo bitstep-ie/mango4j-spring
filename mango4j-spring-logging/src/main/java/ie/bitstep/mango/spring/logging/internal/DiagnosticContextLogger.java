@@ -4,7 +4,9 @@ package ie.bitstep.mango.spring.logging.internal;
 import ie.bitstep.mango.logging.internal.LoggerMapper;
 
 import ie.bitstep.mango.spring.aop.ThrowableInfo;
+import ie.bitstep.mango.logging.LogUtils;
 import ie.bitstep.mango.logging.adapter.LoggerAdapter;
+import ie.bitstep.mango.logging.annotations.ExceptionDetail;
 import ie.bitstep.mango.logging.annotations.LoggableMethod;
 import ie.bitstep.mango.spring.logging.dc.DiagnosticContext;
 import ie.bitstep.mango.spring.logging.level.ExceptionLogLevelStrategy;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
@@ -109,15 +112,29 @@ public class DiagnosticContextLogger {
 				.max(Comparator.reverseOrder())
 				.orElse(Level.INFO);
 
-			// everything about the exception is in the structured exception and stacktrace nodes, so the log message
-			// itself is left empty rather than repeating (and joining) the same text
 			loggerAdapter.logException(dcLogger,
 				logLevel,
 				LoggerMapper.toLoggable(dc),
-				"");
+				logMessage(toLog));
 		} catch (Exception e) {
 			logger.error("Failed to log exception", e);
 		}
+	}
+
+	/**
+	 * The text of the log entry: the message of the first exception, in the order they were recorded, whose resolved
+	 * detail includes MESSAGE and that has a message of its own. Exceptions are not joined, and an exception whose
+	 * detail leaves MESSAGE out never contributes, so an entry whose exceptions do not log messages has an empty text.
+	 * A wrapper that does not log its message does not hide the message of an exception inside the entry that does.
+	 */
+	private static String logMessage(List<ThrowableInfo> logged) {
+		return logged.stream()
+			.filter(ti -> ExceptionDetailResolver.resolve(ti.getMethodInfo(), ti.getThrowable()).contains(ExceptionDetail.MESSAGE))
+			.map(ti -> ExceptionDetailResolver.message(ti.getThrowable()))
+			.filter(Objects::nonNull)
+			.findFirst()
+			.map(LogUtils::toLogSafeValue)
+			.orElse("");
 	}
 
 	Logger getLogger(DiagnosticContextItem dci) {

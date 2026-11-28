@@ -8,8 +8,8 @@ Elasticsearch and reads into a typed class.
 ## How it works
 
 Out of the box a method that throws logs an `exception` object (the class, the message and, if its class is a
-`@LoggableClass`, its fields) and the stack trace with its causes. The log entry's own message is left empty:
-everything is in the structured output.
+`@LoggableClass`, its fields) and the stack trace with its causes. The log message, the text next to the structured
+data, is the exception's message when `MESSAGE` is selected, and empty otherwise.
 
 ```java
 @LoggableMethod
@@ -180,7 +180,16 @@ Every key has one type at every depth, so the output can be indexed and read int
 | `stacktrace.frames` | list of objects | always: `class`, `method`, and `file` and `line` when known |
 | `stacktrace.cause` | object | `CAUSE`, and there is a cause. Same shape as `stacktrace`, nested at most 5 levels deep |
 
-The log entry's own message, the text next to the structured data, is always empty.
+### The log message
+
+The log message is the message of the first exception recorded in the entry whose detail includes `MESSAGE` and that
+has a message of its own. Messages are not joined. An exception whose detail leaves `MESSAGE` out never contributes
+its message, so with `{ CLASS_NAME }` the log message is empty and the message cannot reach the log through it. A
+wrapper that does not select `MESSAGE` does not hide the message of an exception in the same entry that does.
+
+With the default adapter the log line is the JSON followed by `: ` and the log message. With `MapLoggerAdapter` the
+fields are structured arguments and the log message is passed separately. See the
+[scenarios](scenarios.md) for the exact output of both.
 
 * A message that the JDK derived from the cause, as in `new RuntimeException(cause)`, is not shown as the
   exception's message, because it is the cause's.
@@ -235,7 +244,8 @@ changes as listed below.
     * `logException = true` and `logException = false` no longer compile: use the default, or `{}`.
     * There is no `reason` field and no `REASON` detail value. The class name and the message are `exception.class`
       and `exception.message`, chosen with `CLASS_NAME` and `MESSAGE`.
-    * The log entry's own message is empty. It used to hold the messages of the exceptions joined with `; `.
+    * The log message is the message of the first exception that selects `MESSAGE`, not the class names and messages
+      of all of them joined with `; `. With no `MESSAGE` it is empty.
     * `stacktrace` is an object (`exception`, `message`, `frames`, `cause`), not a list of lines. There are no
       `Caused by:` or `Suppressed:` lines, and no `; Cause: ...` suffix on the message.
     * The fields of a `@LoggableClass` exception are in `exception`, next to `class` and `message`, and only for the

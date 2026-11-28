@@ -104,18 +104,18 @@ class DiagnosticContextLoggerExceptionDetailTest {
 	}
 
 	@Test
-	void messageAndCause_logMessageIsEmpty() throws Exception {
+	void messageAndCause_causeIsNotPartOfTheMessage() throws Exception {
 		RuntimeException ex = new RuntimeException("outer", new IllegalArgumentException("inner"));
 		thrown(ex, "messageAndCause");
 		given(levelStrategy.getLogLevel(eq(ex), any())).willReturn(Level.ERROR);
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.ERROR), any(), eq(""));
+		verify(loggerAdapter).logException(any(), eq(Level.ERROR), any(), eq("outer"));
 	}
 
 	@Test
-	void mixedDetail_droppedExceptionIsIgnoredForLevel() throws Exception {
+	void mixedDetail_droppedExceptionIsIgnoredForMessageAndLevel() throws Exception {
 		IllegalStateException dropped = new IllegalStateException("dropped");
 		RuntimeException logged = new RuntimeException("kept");
 		thrown(dropped, "none");
@@ -124,12 +124,12 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("kept"));
 		verify(levelStrategy, never()).getLogLevel(eq(dropped), any());
 	}
 
 	@Test
-	void mixedDetail_oneEntryForTheLoggedExceptions() throws Exception {
+	void mixedDetail_firstMessageWins_notJoined() throws Exception {
 		RuntimeException first = new RuntimeException("first");
 		IllegalStateException dropped = new IllegalStateException("dropped");
 		IllegalArgumentException second = new IllegalArgumentException("second");
@@ -140,7 +140,7 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("first"));
 	}
 
 	@Test
@@ -152,11 +152,11 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("kept"));
 	}
 
 	@Test
-	void severalExceptions_oneEntry() throws Exception {
+	void severalExceptions_firstMessageWins() throws Exception {
 		RuntimeException first = new RuntimeException("same");
 		RuntimeException second = new RuntimeException("same");
 		thrown(first, "defaults");
@@ -165,7 +165,7 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
-		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("same"));
 	}
 
 	@Test
@@ -185,6 +185,42 @@ class DiagnosticContextLoggerExceptionDetailTest {
 
 		diagnosticContextLogger.logExitOrException(rootMethod, dc);
 
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("kept"));
+	}
+
+	@Test
+	void messageIsTakenFromTheFirstExceptionThatLogsOne_evenIfAnEarlierOneDoesNot() throws Exception {
+		RuntimeException noMessageDetail = new RuntimeException("not-logged");
+		IllegalStateException withMessageDetail = new IllegalStateException("logged");
+		thrown(noMessageDetail, "classOnly");        // CLASS_NAME only: its message is not logged
+		thrown(withMessageDetail, "defaults");       // MESSAGE: this one fills the log message
+		given(levelStrategy.getLogLevel(any(), any())).willReturn(Level.WARN);
+
+		diagnosticContextLogger.logExitOrException(rootMethod, dc);
+
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("logged"));
+	}
+
+	@Test
+	void messageIsEmptyWhenNoLoggedExceptionHasMessageSelected() throws Exception {
+		thrown(new RuntimeException("secret"), "classOnly");
+		given(levelStrategy.getLogLevel(any(), any())).willReturn(Level.WARN);
+
+		diagnosticContextLogger.logExitOrException(rootMethod, dc);
+
 		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq(""));
+	}
+
+	@Test
+	void exceptionWithoutAMessageOfItsOwn_doesNotContributeAndTheNextOneDoes() throws Exception {
+		RuntimeException wrapper = new RuntimeException(new IllegalStateException("inner-only"));    // message derived from the cause
+		RuntimeException other = new RuntimeException("other");
+		thrown(wrapper, "defaults");
+		thrown(other, "defaults");
+		given(levelStrategy.getLogLevel(any(), any())).willReturn(Level.WARN);
+
+		diagnosticContextLogger.logExitOrException(rootMethod, dc);
+
+		verify(loggerAdapter).logException(any(), eq(Level.WARN), any(), eq("other"));
 	}
 }

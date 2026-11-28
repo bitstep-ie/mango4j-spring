@@ -20,7 +20,7 @@ OUTS = sys.argv[1:] or [
     str(REPO / 'documentation/docs/logging/scenarios.md'),
 ]
 D = {
- 'singleMethod_default_logsMessageCauseAndStackTrace': ('', 'One ERROR entry with an empty log message. `exception` has the `class` and the `message` (`boom`); `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.'),
+ 'singleMethod_default_logsMessageCauseAndStackTrace': ('', 'One ERROR entry; the log message is `boom`. `exception` has the `class` and the `message` (`boom`); `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.'),
  'singleMethod_emptyDetail_logsNothing': ('Method with `@LoggableMethod(logException = {})` throws.', 'Nothing logged. The exception still propagates to the caller.'),
  'singleMethod_classNameOnly_noMessageNoStackTrace': ('`@LoggableMethod(logException = {CLASS_NAME})`, message is `boom-secret`.', '`exception` has only the `class`; the message text and the stack trace are absent.'),
  'singleMethod_messageOnly_noCauseNoStackTrace': ('', '`exception` has only the `message` (`boom`); the class, the cause and the stack trace are absent.'),
@@ -68,9 +68,9 @@ D = {
  'onException_parentOptsInWithDifferentDetail_eachItemUsesItsOwnDetail': ('', "Each item uses its own detail: the parent's `exception` has the class name only, the child's has the message."),
  'onException_parentRuleForAnotherType_doesNotOptIn_childExceptionStaysOnTheChild': ('', "The parent's rule is for `IOException`, so it does not opt in: the exception appears only under the child."),
  'parentPropagatesChildException_loggedOnceAtChild': ('Parent (no `@OnException`) calls a child that throws; parent lets it propagate.', 'One entry; the exception appears once, under the child (`called`). The parent has no `exception` node.'),
- 'parentWithMatchingOnException_exceptionNodeOnBothItemsButMessageOnlyOnce': ('Same, but the parent has `@OnException(type = PaymentException.class, detail = {MESSAGE})`.', 'The exception is recorded on the child and on the parent (two `exception` nodes).'),
+ 'parentWithMatchingOnException_exceptionNodeOnBothItemsButMessageOnlyOnce': ('Same, but the parent has `@OnException(type = PaymentException.class, detail = {MESSAGE})`.', 'The exception is recorded on the child and on the parent (two `exception` nodes); the log message holds it once.'),
  'parentWrapsChildException_wrapperLoggedByParentAndChildKeepsOriginal': ('Parent catches the child exception and throws `RuntimeException("order failed", cause)`.', 'Wrapper is a different instance, so the parent logs it as well as the child (two `exception` nodes).'),
- 'parentThrowsUnrelatedExceptionWithoutCause_childDetailsStillLogged': ('Parent catches the child exception and throws a NEW `IllegalStateException("order failed")` with **no cause**, so the child exception is not nested in it. Child has `@LoggableMethod(logException = {MESSAGE, CAUSE})`.', "Child exception is still logged under the child (`called`), and the parent logs its own exception. Two `exception` nodes: the child's `card declined` and the parent's `order failed`."),
+ 'parentThrowsUnrelatedExceptionWithoutCause_childDetailsStillLogged': ('Parent catches the child exception and throws a NEW `IllegalStateException("order failed")` with **no cause**, so the child exception is not nested in it. Child has `@LoggableMethod(logException = {MESSAGE, CAUSE})`.', "Child exception is still logged under the child (`called`), and the parent logs its own exception. Two `exception` nodes: the child's `card declined` and the parent's `order failed`. The log message is the first one, `card declined`: messages are not joined."),
  'childWithEmptyDetailParentThrowsUnrelatedException_onlyParentExceptionLogged': ('Same, but the child has `@LoggableMethod(logException = {})`.', 'Only the parent\'s new exception is logged; the child exception (`card-secret`) appears nowhere.'),
  'exceptionPropagatesThroughTwoParents_loggedOnce': ('Grandparent -> parent -> child; the child throws and both parents let it propagate.', 'Logged once, at the child.'),
  'childWithEmptyDetailPropagatesThroughPlainParent_nothingLoggedAtAll': ('Child has `@LoggableMethod(logException = {})`; parent (default detail) lets it propagate.', 'Nothing logged at all. The child logs nothing by choice and the parent skips the same instance.'),
@@ -228,16 +228,18 @@ def render(path):
             cur = {}; entries.append(cur)
         elif line.startswith('DEFAULT:'):
             cur['default'] = line[len('DEFAULT: '):]
+        elif line.startswith('MAPMSG:'):
+            cur['mapmsg'] = line[len('MAPMSG:  '):].strip()
         elif line.startswith('MAP:'):
             cur['map'] = json.loads(line[len('MAP:     '):])
     res = []
     for e in entries:
         text = e['default']
-        suffix = ': ' if text.endswith(': ') else ''
-        default_line = compact(abbreviate(json.loads(text[:len(text) - len(suffix)]))) + suffix
+        obj, end = json.JSONDecoder().raw_decode(text)    # the JSON, then ": " and the log message (if any)
+        default_line = compact(abbreviate(obj)) + text[end:]
         res.append(
-            '**`DefaultLoggerAdapter`**, the log message:\n\n```json\n' + default_line + '\n```\n\n'
-            '**`MapLoggerAdapter`**, the structured fields (the log message is empty):\n\n```json\n'
+            '**`DefaultLoggerAdapter`**, the logged line:\n\n```json\n' + default_line + '\n```\n\n'
+            '**`MapLoggerAdapter`**, ' + (f"the log message is `{e['mapmsg']}` and the structured fields are:" if e.get('mapmsg') else 'the log message is empty and the structured fields are:') + '\n\n```json\n'
             + json.dumps(abbreviate(e['map']), indent=2, ensure_ascii=False) + '\n```')
     return '\n\n'.join(res)
 results = {}
@@ -252,12 +254,12 @@ L = ['# Exception logging — end-to-end scenarios\n',
  'Generated from `ExceptionLoggingScenariosTest` (`mango4j-spring-logging`), which writes each scenario\'s captured output to `target/scenario-output/`. Each scenario runs the real aspect delegate, the real `DiagnosticContextLogger` and the real level strategy; '
  'the output of each scenario is what the real `DefaultLoggerAdapter` and the real `MapLoggerAdapter` log for it. Each **Setup** is the annotated method(s) the scenario runs, taken from the test fixtures (a parent `void parent()` calls `child()`; a global-rules scenario shows the `ExceptionDetailRules` bean).\n',
  'About the output:\n',
- '- **`DefaultLoggerAdapter`** logs one line: the JSON, then `: ` and the log message. The message is empty, so the line ends in `: `. It is shown on one line, as it is logged.',
- '- **`MapLoggerAdapter`** logs an empty message and hands the fields to the logger as structured arguments; they are shown here as JSON, as a JSON encoder writes them. It adds the `logId` from the MDC (a random UUID in real logs, fixed here) and leaves out `ts`, `correlationid` and `url`.',
+ '- **`DefaultLoggerAdapter`** logs one line: the JSON, then `: ` and the log message. It is shown on one line, as it is logged. When there is no log message the line ends in `: `.',
+ '- **`MapLoggerAdapter`** logs the same log message and hands the fields to the logger as structured arguments; they are shown here as JSON, as a JSON encoder writes them. It adds the `logId` from the MDC (a random UUID in real logs, fixed here) and leaves out `ts`, `correlationid` and `url`.',
  '- Timestamps and response times are fixed. `stacktrace` is an object (`exception`, `message`, `frames`, and with CAUSE a nested `cause` of the same shape); frames are shortened to the first one per exception here, a real log has all of them.\n',
  f'**{len(results)} scenarios — {sum(v=="pass" for v in results.values())} passed, {sum(v!="pass" for v in results.values())} failed.**\n',
  'Two behaviours worth knowing, both visible below:\n',
- '- The log entry\'s own message is always empty: everything about the exception is in the structured `exception` and `stacktrace` nodes of the log.',
+ '- The log message is the message of the first exception in the entry whose detail includes `MESSAGE`; it is not joined with the others. With no `MESSAGE` it is empty, so the message never reaches the log text unless `MESSAGE` is selected.',
  '- A child with `@LoggableMethod(logException = {})` that propagates through a plain parent leaves **no log entry at all** (the child logs nothing by choice; the parent skips the same instance).',
  '- When a parent opts in with `@OnException`, the exception is recorded on both items (two `exception` nodes).\n']
 for i, (name, (does, exp)) in enumerate(D.items(), 1):
