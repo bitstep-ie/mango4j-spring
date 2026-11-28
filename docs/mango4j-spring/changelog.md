@@ -2,7 +2,7 @@
 
 ## 4.0.0
 
- * Java 25, Spring Boot 4.1; built against mango4j 1.0.0 (Jackson 2.19, JUnit 5.13)
+ * Java 25, Spring Boot 4.1; built against mango4j 1.0.0
  * Moved into the `mango4j` repository and released with the core modules at one version
  * Exception logging is configurable: `@LoggableMethod.logException` is now an array of `ExceptionDetail`
    (`REASON`, `CLASS_NAME`, `MESSAGE`, `CAUSE`, `EXCEPTION`, `STACK_TRACE`), with the new `@OnException` per
