@@ -215,24 +215,30 @@ def abbreviate(o):
     if isinstance(o, list):
         return [abbreviate(x) for x in o]
     return o
+def compact(o):
+    return json.dumps(o, separators=(',', ':'), ensure_ascii=False)
 def render(path):
+    """what each adapter logs for every entry of one scenario, as JSON (frames shortened)"""
     txt = open(path, encoding='utf-8').read()
     if txt.startswith('(nothing logged)'):
         return '(nothing logged)'
-    out = []
-    for block in txt.strip().split('\nLEVEL:')[0:]:
-        pass
     entries, cur = [], None
     for line in txt.splitlines():
         if line.startswith('LEVEL:'):
-            cur = {'level': line[8:].strip()}; entries.append(cur)
-        elif line.startswith('MESSAGE:'):
-            cur['message'] = line[9:].strip()
-        elif line.startswith('LOG:'):
-            cur['log'] = json.loads(line[9:].strip())
+            cur = {}; entries.append(cur)
+        elif line.startswith('DEFAULT:'):
+            cur['default'] = line[len('DEFAULT: '):]
+        elif line.startswith('MAP:'):
+            cur['map'] = json.loads(line[len('MAP:     '):])
     res = []
     for e in entries:
-        res.append(f"level: {e['level']}\nlog:\n" + json.dumps(abbreviate(e['log']), indent=2, ensure_ascii=False))
+        text = e['default']
+        suffix = ': ' if text.endswith(': ') else ''
+        default_line = compact(abbreviate(json.loads(text[:len(text) - len(suffix)]))) + suffix
+        res.append(
+            '**`DefaultLoggerAdapter`**, the log message:\n\n```json\n' + default_line + '\n```\n\n'
+            '**`MapLoggerAdapter`**, the structured fields (the log message is empty):\n\n```json\n'
+            + json.dumps(abbreviate(e['map']), indent=2, ensure_ascii=False) + '\n```')
     return '\n\n'.join(res)
 results = {}
 for tc in ET.parse(f'{MOD}/target/surefire-reports/TEST-ie.bitstep.mango.spring.logging.internal.ExceptionLoggingScenariosTest.xml').getroot().findall('testcase'):
@@ -244,7 +250,11 @@ for cls in ['dc.DiagnosticContextExceptionDedupeTest','internal.AspectExceptionD
 L = ['# Exception logging — end-to-end scenarios\n',
  '*Generated from the tests, do not edit by hand. To regenerate, run `mvn -o test -Dtest=ExceptionLoggingScenariosTest` in `mango4j-logging`, then `python3 tools/generate_exception_logging_scenarios.py` in `mango4j-spring-logging`.*\n',
  'Generated from `ExceptionLoggingScenariosTest` (`mango4j-spring-logging`), which writes each scenario\'s captured output to `target/scenario-output/`. Each scenario runs the real aspect delegate, the real `DiagnosticContextLogger` and the real level strategy; '
- 'a capturing adapter records what would be logged. Each **Setup** is the annotated method(s) the scenario runs, taken from the test fixtures (a parent `void parent()` calls `child()`; a global-rules scenario shows the `ExceptionDetailRules` bean). Timestamps and response times are fixed. `stacktrace` is an object (`exception`, `message`, `frames`, and with CAUSE a nested `cause` of the same shape); frames are shortened to the first one per exception here.\n',
+ 'the output of each scenario is what the real `DefaultLoggerAdapter` and the real `MapLoggerAdapter` log for it. Each **Setup** is the annotated method(s) the scenario runs, taken from the test fixtures (a parent `void parent()` calls `child()`; a global-rules scenario shows the `ExceptionDetailRules` bean).\n',
+ 'About the output:\n',
+ '- **`DefaultLoggerAdapter`** logs one line: the JSON, then `: ` and the log message. The message is empty, so the line ends in `: `. It is shown on one line, as it is logged.',
+ '- **`MapLoggerAdapter`** logs an empty message and hands the fields to the logger as structured arguments; they are shown here as JSON, as a JSON encoder writes them. It adds the `logId` from the MDC (a random UUID in real logs, fixed here) and leaves out `ts`, `correlationid` and `url`.',
+ '- Timestamps and response times are fixed. `stacktrace` is an object (`exception`, `message`, `frames`, and with CAUSE a nested `cause` of the same shape); frames are shortened to the first one per exception here, a real log has all of them.\n',
  f'**{len(results)} scenarios — {sum(v=="pass" for v in results.values())} passed, {sum(v!="pass" for v in results.values())} failed.**\n',
  'Two behaviours worth knowing, both visible below:\n',
  '- The log entry\'s own message is always empty: everything about the exception is in the structured `exception` and `stacktrace` nodes of the log.',
@@ -255,7 +265,7 @@ for i, (name, (does, exp)) in enumerate(D.items(), 1):
     L.append(f'\n## {i}. `{name}` — {"✅" if results.get(name)=="pass" else "❌"}\n')
     L.append('**Setup:**\n\n```java\n' + setup_snippet(name) + '\n```\n')
     L.append(f'**Expected:** {exp}\n')
-    L.append('**Log output:**\n\n```\n' + render(p) + '\n```')
+    L.append('**Log output:**\n\n' + render(p))
 L.append('\n---\n\nOther unit tests for the same functionality (assert on mocks or contexts, no log output): ' +
          ', '.join(f'`{k}` ({n} tests, {"all pass" if f==0 else str(f)+" failing"})' for k, (n, f) in others.items()) + '.')
 for _out in OUTS:

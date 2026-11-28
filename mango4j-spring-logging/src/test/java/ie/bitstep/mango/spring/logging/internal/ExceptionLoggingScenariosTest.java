@@ -1,5 +1,8 @@
 package ie.bitstep.mango.spring.logging.internal;
 
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import ie.bitstep.mango.logging.adapter.DefaultLoggerAdapter;
 import ie.bitstep.mango.logging.adapter.LoggerAdapter;
 import ie.bitstep.mango.logging.annotations.LoggableClass;
 import ie.bitstep.mango.logging.annotations.LoggableField;
@@ -7,6 +10,7 @@ import ie.bitstep.mango.logging.annotations.LoggableMethod;
 import ie.bitstep.mango.logging.annotations.OnException;
 import ie.bitstep.mango.logging.internal.LoggerMapper;
 import ie.bitstep.mango.logging.test.MDCTestUtils;
+import ie.bitstep.mango.spring.logging.adapter.MapLoggerAdapter;
 import ie.bitstep.mango.spring.logging.dc.DiagnosticContext;
 import ie.bitstep.mango.spring.logging.test.data.AccountLockedException;
 import ie.bitstep.mango.spring.logging.test.data.PaymentDeclinedException;
@@ -22,6 +26,7 @@ import org.junit.jupiter.api.TestInfo;
 import org.mockito.Mockito;
 import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -34,6 +39,8 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 import static ie.bitstep.mango.logging.annotations.ExceptionDetail.CAUSE;
@@ -297,7 +304,33 @@ class ExceptionLoggingScenariosTest {
 		}
 	}
 
-	private record Logged(Level level, String message, String json) {
+	private record Logged(Level level, String message, String json, String defaultAdapterOutput, String mapAdapterOutput) {
+	}
+
+	/** a fixed value for the random log id that the MapLoggerAdapter adds from the MDC, so the output is stable */
+	private static final String FIXED_LOG_ID = "6f1f6a2e-9a3c-4b8e-8c1a-0d5e2b7c9f41";
+
+	private final DefaultLoggerAdapter defaultAdapter = new DefaultLoggerAdapter();
+	private final MapLoggerAdapter mapAdapter = new MapLoggerAdapter();
+
+	/** what the DefaultLoggerAdapter really logs: the formatted message of the event it writes */
+	private String defaultAdapterOutput(Consumer<Logger> call) {
+		ch.qos.logback.classic.Logger capture =
+			(ch.qos.logback.classic.Logger) LoggerFactory.getLogger("scenario.capture." + System.nanoTime());
+		ListAppender<ILoggingEvent> appender = new ListAppender<>();
+		appender.start();
+		capture.addAppender(appender);
+		capture.setLevel(ch.qos.logback.classic.Level.TRACE);
+		capture.setAdditive(false);
+		call.accept(capture);
+		return appender.list.isEmpty() ? "" : appender.list.get(0).getFormattedMessage();
+	}
+
+	/** the structured fields the MapLoggerAdapter hands to the logger */
+	private String mapAdapterOutput(Object loggable) {
+		Map<String, Object> fields = new LinkedHashMap<>(mapAdapter.buildLogMap(loggable));
+		fields.computeIfPresent("logId", (k, v) -> FIXED_LOG_ID);
+		return LoggerMapper.loggableToJsonString(fields);
 	}
 
 	private final List<Logged> logged = new ArrayList<>();
@@ -324,11 +357,13 @@ class ExceptionLoggingScenariosTest {
 			}
 
 			public void logExit(Logger logger, Object loggable) {
-				logged.add(new Logged(Level.INFO, "", LoggerMapper.loggableToJsonString(loggable)));
+				logged.add(new Logged(Level.INFO, "", LoggerMapper.loggableToJsonString(loggable),
+					defaultAdapterOutput(l -> defaultAdapter.logExit(l, loggable)), mapAdapterOutput(loggable)));
 			}
 
 			public void logException(Logger logger, Level level, Object loggable, String message) {
-				logged.add(new Logged(level, message, LoggerMapper.loggableToJsonString(loggable)));
+				logged.add(new Logged(level, message, LoggerMapper.loggableToJsonString(loggable),
+					defaultAdapterOutput(l -> defaultAdapter.logException(l, level, loggable, message)), mapAdapterOutput(loggable)));
 			}
 		};
 
@@ -348,7 +383,9 @@ class ExceptionLoggingScenariosTest {
 		for (Logged l : logged) {
 			out.append("LEVEL:   ").append(l.level()).append('\n')
 				.append("MESSAGE: ").append(l.message()).append('\n')
-				.append("LOG:     ").append(l.json()).append('\n');
+				.append("LOG:     ").append(l.json()).append('\n')
+				.append("DEFAULT: ").append(l.defaultAdapterOutput()).append('\n')
+				.append("MAP:     ").append(l.mapAdapterOutput()).append('\n');
 		}
 		Path dir = Path.of("target", "scenario-output");
 		Files.createDirectories(dir);
