@@ -22,7 +22,7 @@ OUTS = sys.argv[1:] or [
 D = {
  'singleMethod_default_logsMessageCauseAndStackTrace': ('', 'One ERROR entry. The log message is empty: `exception` (`class`, `message`) and `stacktrace` carry the message `boom`, so it is not repeated. `stacktrace` is an object (`exception`, `message`, `frames`) with the cause nested inside it as `stacktrace.cause`, which has the same shape. There is no top-level `cause`.'),
  'singleMethod_emptyDetail_logsNothing': ('Method with `@LoggableMethod(logException = {})` throws.', 'Nothing logged. The exception still propagates to the caller.'),
- 'singleMethod_classNameOnly_noMessageNoStackTrace': ('`@LoggableMethod(logException = {CLASS_NAME})`, message is `boom-secret`.', '`exception` has only the `class`; the message text and the stack trace are absent.'),
+ 'singleMethod_classNameOnly_noMessageNoStackTrace': ('`@LoggableMethod(logException = {CLASS_NAME})`, message is `boom-secret`.', '`exception` has only the `class`, written by `CLASS_NAME` (which creates the object by itself); the message text and the stack trace are absent.'),
  'singleMethod_messageOnly_noCauseNoStackTrace': ('', '`{MESSAGE}` has neither EXCEPTION nor STACK_TRACE to put the message in, so the message `boom` becomes the log message. There is no `exception` or `stacktrace` node, and no cause.'),
  'singleMethod_stackTraceOnly_stackTraceWithoutExceptionNode': ('', '`stacktrace` has the exception class and its `frames` but no `message` (MESSAGE is not selected); there is no `exception` node and the log message is empty.'),
  'singleMethod_stackTraceOnly_neverLeaksMessagesFromTheExceptionOrItsCauses': ('', '`stacktrace` has the exception class and frames only: no `message` and no nested `cause` (CAUSE is not selected). Neither message appears anywhere.'),
@@ -63,7 +63,7 @@ D = {
  'onException_differentRulesPerType_paymentExceptionGetsMessageAndStackTrace': ('', 'The `PaymentException` rule applies: a `stacktrace` with the message `card declined`, and no `exception` node.'),
  'onException_overridesAnEmptyLogException_forTheMatchingType': ('', '`@OnException` overrides `logException = {}` for `IllegalStateException`: the message `boom` is logged.'),
  'onException_nonMatchingTypeFallsBackToAnEmptyLogException_nothingLogged': ('', "No rule matches `IOException`, so the method's `logException = {}` applies: nothing logged."),
- 'onException_classNameAndMessage_classInExceptionAndMessageInLog': ('', '`exception` has the `class`, and the message `boom` is the log message: neither EXCEPTION nor STACK_TRACE is selected, so there is no container for it.'),
+ 'onException_classNameAndMessage_classInExceptionAndMessageInLog': ('', '`CLASS_NAME` writes the `class` into the `exception` object and creates the object by itself: `EXCEPTION` is not needed for that. The message `boom` is the log message, because neither `EXCEPTION` nor `STACK_TRACE` is selected, so there is no container for it.'),
  'onException_parentOptsInWithEmptyDetail_onlyTheChildShowsTheException': ('', 'The parent opts in (its rule matches) but its detail is empty, so it logs nothing for the exception; only the child shows it (one `exception` node).'),
  'onException_parentOptsInWithDifferentDetail_eachItemUsesItsOwnDetail': ('', "Each item uses its own detail: the parent's `exception` has the class name only, the child's has the message."),
  'onException_parentRuleForAnotherType_doesNotOptIn_childExceptionStaysOnTheChild': ('', "The parent's rule is for `IOException`, so it does not opt in: the exception appears only under the child."),
@@ -79,7 +79,7 @@ D = {
  'loggableClassException_default_classMessageAndExceptionFieldsLoggedTogether': ('Exception class is `@LoggableClass` with a `@LoggableField`; plain `@LoggableMethod` (default detail).', 'One `exception` object: the `class` (the exception class name), the `message` (`secret failure`) and the structured fields (`code: X-42`).'),
  'loggableClassException_exceptionOnly_fieldsWithoutClassOrMessage': ('Same exception, `@LoggableMethod(logException = {EXCEPTION})`.', '`exception` has only the fields (`code: X-42`): no `class`, no `message` and no stack trace.'),
  'loggableClassException_messageOnly_messageWithoutFields': ('Same exception, `@LoggableMethod(logException = {MESSAGE})`.', 'The message `secret failure` is the log message; there is no `exception` node, and `X-42` appears nowhere.'),
- 'loggableClassException_classNameOnly_fieldsAreNotLogged': ('Same exception, `@LoggableMethod(logException = {CLASS_NAME})`.', '`exception` has only the `class`; no message and no fields, and `X-42` appears nowhere.'),
+ 'loggableClassException_classNameOnly_fieldsAreNotLogged': ('Same exception, `@LoggableMethod(logException = {CLASS_NAME})`.', '`exception` has only the `class`, written by `CLASS_NAME`; no message and no fields (those need `EXCEPTION`), and `X-42` appears nowhere.'),
 }
 
 import re as _re

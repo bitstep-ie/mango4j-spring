@@ -107,7 +107,7 @@ void call() {
 }
 ```
 
-**Expected:** `exception` has only the `class`; the message text and the stack trace are absent.
+**Expected:** `exception` has only the `class`, written by `CLASS_NAME` (which creates the object by itself); the message text and the stack trace are absent.
 
 **Log output:**
 
@@ -1893,7 +1893,7 @@ void call() {
 }
 ```
 
-**Expected:** `exception` has the `class`, and the message `boom` is the log message: neither EXCEPTION nor STACK_TRACE is selected, so there is no container for it.
+**Expected:** `CLASS_NAME` writes the `class` into the `exception` object and creates the object by itself: `EXCEPTION` is not needed for that. The message `boom` is the log message, because neither `EXCEPTION` nor `STACK_TRACE` is selected, so there is no container for it.
 
 **Log output:**
 
@@ -2629,7 +2629,7 @@ void call() {
 }
 ```
 
-**Expected:** `exception` has only the `class`; no message and no fields, and `X-42` appears nowhere.
+**Expected:** `exception` has only the `class`, written by `CLASS_NAME`; no message and no fields (those need `EXCEPTION`), and `X-42` appears nowhere.
 
 **Log output:**
 

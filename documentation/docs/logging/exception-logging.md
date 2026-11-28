@@ -52,7 +52,7 @@ to least specific: [`@OnException`](#per-exception-type-onexception) on the meth
 
 | Value | Output key | What it logs |
 |---|---|---|
-| `CLASS_NAME` | `exception.class` | The exception class name. |
+| `CLASS_NAME` | `exception.class` | The exception class name. It creates the `exception` object by itself: `EXCEPTION` is not needed for the class. |
 | `MESSAGE` | `exception.message`, `stacktrace.message`, or the log message | The (sanitised) message. It goes into `exception` with `EXCEPTION` and into the stack trace with `STACK_TRACE`; with neither it becomes the log message. An exception without a message of its own logs none. |
 | `EXCEPTION` | `exception` | The `exception` object: with `MESSAGE` it holds the message, and for a `@LoggableClass` exception it also holds the `@LoggableField` values, with `@Mask` applied. They sit next to `class`. |
 | `STACK_TRACE` | `stacktrace` | The stack trace as an object: `exception`, `message`, `frames` and, with `CAUSE`, `cause`. |
@@ -66,6 +66,20 @@ exception.
     in the stack trace, so a stack trace without `MESSAGE` never contains the exception message. `CLASS_NAME` and
     `MESSAGE` are independent of each other: to log the type of an exception without its message, which may hold
     personal data, use `{ CLASS_NAME }`.
+
+### The `exception` object
+
+The `exception` object has three kinds of content, and each is switched on by its own detail value:
+
+| Content | Switched on by | Needs `EXCEPTION`? |
+|---|---|---|
+| `class` | `CLASS_NAME` | no: `CLASS_NAME` creates the object when it is not there |
+| `message` | `MESSAGE` | yes: without `EXCEPTION` the message goes to `stacktrace` or, with no container at all, to the log message |
+| the `@LoggableField` values | `EXCEPTION` | yes (and the class must be a `@LoggableClass`) |
+
+So `{ CLASS_NAME }` gives `"exception": { "class": "…" }` and nothing else, and `{ CLASS_NAME, MESSAGE }` gives the same
+object plus the message as the log message. `{ CLASS_NAME, MESSAGE, EXCEPTION }` puts both in the object. The object is
+left out when none of its content applies, as with `{ MESSAGE }` or `{ STACK_TRACE }`.
 
 ### Per method: logException
 
