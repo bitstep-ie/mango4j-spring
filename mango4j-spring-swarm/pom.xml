@@ -18,6 +18,7 @@
 
     <properties>
         <testcontainers.version>2.0.5</testcontainers.version>
+        <jackson-databind.version>3.1.7</jackson-databind.version>
         <flyway.version>11.20.3</flyway.version>
         <postgresql.version>42.7.13</postgresql.version>
     </properties>
@@ -60,9 +61,9 @@
             <optional>true</optional>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
+            <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
+            <version>${jackson-databind.version}</version>
         </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>

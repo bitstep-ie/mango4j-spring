@@ -5,7 +5,7 @@ import ie.bitstep.mango.spring.logging.SpringLogUtils;
 
 import ie.bitstep.mango.logging.internal.LoggerMapper;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import ie.bitstep.mango.spring.aop.MethodInfo;
 import ie.bitstep.mango.spring.aop.MethodInfoFactory;
 import ie.bitstep.mango.spring.logging.LogContext;

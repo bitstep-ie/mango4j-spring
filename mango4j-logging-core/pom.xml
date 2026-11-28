@@ -19,6 +19,7 @@
 
     <properties>
         <mango4j.version>1.0.0</mango4j.version>
+        <jackson-databind.version>3.1.7</jackson-databind.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
         <hibernate.version>7.2.1.Final</hibernate.version>
         <lombok.version>1.18.48</lombok.version>
@@ -89,9 +90,9 @@
             <version>${commons-collections.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
+            <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
+            <version>${jackson-databind.version}</version>
         </dependency>
         <dependency>
             <groupId>org.hibernate.orm</groupId>

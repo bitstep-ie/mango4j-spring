@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.jdbc.core.JdbcTemplate;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import ie.bitstep.mango.spring.swarm.MangoTasks;
 import ie.bitstep.mango.spring.swarm.db.SchemaQualifiedTables;
 import ie.bitstep.mango.spring.swarm.db.TaskRepository;

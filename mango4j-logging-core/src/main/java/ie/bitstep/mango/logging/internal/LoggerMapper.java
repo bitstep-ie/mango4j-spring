@@ -1,10 +1,10 @@
 package ie.bitstep.mango.logging.internal;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.json.JsonMapper;
 import ie.bitstep.mango.logging.LogProjection;
 import ie.bitstep.mango.logging.LogProjectionToMap;
 import ie.bitstep.mango.logging.adapter.AbstractLoggerAdapter;

@@ -17,8 +17,8 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.LockSupport;
 
 import org.junit.jupiter.api.Test;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
 import ie.bitstep.mango.spring.swarm.TaskExecutionContext;
 import ie.bitstep.mango.spring.swarm.TaskExecutionResult;
 import ie.bitstep.mango.spring.swarm.config.MangoSwarmProperties;
@@ -1440,11 +1440,11 @@ class MangoSwarmDaemonTest {
 		}
 
 		private record QueuedCall(
-				String taskType, com.fasterxml.jackson.databind.JsonNode payload, Instant availableAt, UUID seriesId) { }
+				String taskType, tools.jackson.databind.JsonNode payload, Instant availableAt, UUID seriesId) { }
 
 		@Override
 		public UUID queue(
-				String taskType, com.fasterxml.jackson.databind.JsonNode payload, Instant availableAt, UUID seriesId) {
+				String taskType, tools.jackson.databind.JsonNode payload, Instant availableAt, UUID seriesId) {
 			queueCalls.add(new QueuedCall(taskType, payload, availableAt, seriesId));
 			return UUID.randomUUID();
 		}
