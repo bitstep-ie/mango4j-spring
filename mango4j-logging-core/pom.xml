@@ -18,6 +18,8 @@
     <packaging>jar</packaging>
 
     <properties>
+        <!-- The mango4j parent signs on every verify; only the publish profile turns that on -->
+        <gpg.skip>true</gpg.skip>
         <mango4j.version>1.0.0</mango4j.version>
         <jackson-databind.version>3.1.7</jackson-databind.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
@@ -114,4 +116,14 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <!-- Signing is only needed for publishing: mvn deploy -Ppublish (-Dgpg.skip still wins if given) -->
+        <profile>
+            <id>publish</id>
+            <properties>
+                <gpg.skip>false</gpg.skip>
+            </properties>
+        </profile>
+    </profiles>
 </project>

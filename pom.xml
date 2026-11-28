@@ -11,6 +11,10 @@
     <name>Mango4j Spring Reactor</name>
     <description>Reactor POM for the mango4j-spring modules (not published)</description>
 
+    <properties>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <modules>
         <module>mango4j-spring-parent</module>
         <module>mango4j-logging-core</module>

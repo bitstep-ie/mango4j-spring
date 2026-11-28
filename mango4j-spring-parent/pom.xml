@@ -22,6 +22,8 @@
     <description>Spring Boot support libraries for Mango4j</description>
 
     <properties>
+        <!-- The mango4j parent signs on every verify; only the publish profile turns that on -->
+        <gpg.skip>true</gpg.skip>
         <maven.jar.plugin>3.5.1</maven.jar.plugin>
         <maven.dependency.plugin>3.9.0</maven.dependency.plugin>
 
@@ -207,4 +209,14 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <!-- Signing is only needed for publishing: mvn deploy -Ppublish (-Dgpg.skip still wins if given) -->
+        <profile>
+            <id>publish</id>
+            <properties>
+                <gpg.skip>false</gpg.skip>
+            </properties>
+        </profile>
+    </profiles>
 </project>
