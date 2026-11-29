@@ -299,6 +299,14 @@ enables `@EnableAspectJAutoProxy(proxyTargetClass = true, exposeProxy = true)`.
 `FlowProcessorSupport` has a switch. Inject it and call `setEnabled(false)` to stop flows being recorded, for example in
 a test.
 
+## Ordering
+
+`FlowAspect` has the order `Ordered.HIGHEST_PRECEDENCE + 1`, so it runs outside your own aspects and just inside
+[`@LoggableMethod`'s logging aspect](../logging/custom-config.md#aspect-ordering) (`HIGHEST_PRECEDENCE`). The MVC
+interceptor that starts a controller flow is registered at `HIGHEST_PRECEDENCE + 100`, ahead of application
+interceptors, so the flow exists before any of them run. Order your own aspects or interceptors with `@Order` or
+`Ordered`, relative to those values.
+
 ## Things to know
 
 * `@Flow` and `@Step` are applied by Spring AOP, so they work on calls made **through the Spring proxy**. A call from one

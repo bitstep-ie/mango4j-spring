@@ -2,6 +2,7 @@ package ie.bitstep.mango.spring.flowsink;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import ie.bitstep.mango.flowsink.core.FlowProcessorSupport;
@@ -22,7 +23,7 @@ public class MangoServletFlowConfiguration {
 	 * The interceptor is registered at the highest available precedence so that the flow lifecycle is established
 	 * before any application-level interceptors run.
 	 */
-	static final int INTERCEPTOR_ORDER = Integer.MIN_VALUE + 100;
+	static final int INTERCEPTOR_ORDER = Ordered.HIGHEST_PRECEDENCE + 100;
 
 	/**
 	 * Registers a {@link WebMvcConfigurer} that adds the {@link FlowWebInterceptor} at the highest available
