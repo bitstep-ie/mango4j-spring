@@ -1,0 +1,4 @@
+ie.bitstep.mango.spring.boot.flowsink.MangoFlowSinkAutoConfiguration
+ie.bitstep.mango.spring.boot.flowsink.MangoServletTraceAutoConfiguration
+ie.bitstep.mango.spring.boot.flowsink.MangoServletFlowAutoConfiguration
+ie.bitstep.mango.spring.boot.flowsink.MangoWebFluxTraceAutoConfiguration
