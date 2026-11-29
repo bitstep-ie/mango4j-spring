@@ -19,6 +19,16 @@
     <name>Mango4j Spring Reactor</name>
     <description>Parent and reactor POM for the mango4j-spring modules: the one place the version is set (this POM is not published)</description>
 
+    <!-- Point at this repository, and stop the mango4j parent's url and scm (with each module's path appended) leaking in -->
+    <url child.project.url.inherit.append.path="false">https://github.com/bitstep-ie/mango4j-spring</url>
+    <scm child.scm.connection.inherit.append.path="false"
+         child.scm.developerConnection.inherit.append.path="false"
+         child.scm.url.inherit.append.path="false">
+        <connection>scm:git:git://github.com/bitstep-ie/mango4j-spring.git</connection>
+        <developerConnection>scm:git:ssh://github.com/bitstep-ie/mango4j-spring.git</developerConnection>
+        <url>https://github.com/bitstep-ie/mango4j-spring</url>
+    </scm>
+
     <properties>
         <!-- The reactor root is not published. Every module that is published sets this back to false. -->
         <maven.deploy.skip>true</maven.deploy.skip>
