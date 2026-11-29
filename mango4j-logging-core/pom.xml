@@ -12,7 +12,7 @@
     </parent>
 
     <artifactId>mango4j-logging-core</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>0.99.0-SNAPSHOT</version>
     <name>mango4j-logging-core</name>
     <description>Framework-free structured logging: loggable annotations, log projections, converters, adapters and exception sanitisers</description>
     <packaging>jar</packaging>

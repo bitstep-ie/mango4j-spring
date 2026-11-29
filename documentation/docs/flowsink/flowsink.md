@@ -29,14 +29,14 @@ without touching the business code.
 For a Spring Boot application, use the Boot module. It brings in the others.
 
 ```groovy
-implementation("ie.bitstep.mango:mango4j-spring-flowsink-boot:1.0.0-SNAPSHOT")
+implementation("ie.bitstep.mango:mango4j-spring-flowsink-boot:0.99.0-SNAPSHOT")
 ```
 
 ```xml
 <dependency>
     <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-flowsink-boot</artifactId>
-    <version>1.0.0-SNAPSHOT</version>
+    <version>0.99.0-SNAPSHOT</version>
 </dependency>
 ```
 
