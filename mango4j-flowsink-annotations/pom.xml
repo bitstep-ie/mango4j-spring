@@ -7,7 +7,7 @@
     <parent>
         <groupId>ie.bitstep.mango</groupId>
         <artifactId>mango4j-spring-reactor</artifactId>
-        <version>0.99.0</version>
+        <version>0.99.1-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -20,6 +20,7 @@
     </properties>
     <packaging>jar</packaging>
     <name>mango4j-flowsink-annotations</name>
+    <description>Annotations for FlowSink: @Flow, @Step and @FlowSink</description>
 
     <dependencies>
         <dependency>

@@ -5,12 +5,14 @@
     <parent>
         <artifactId>mango4j-spring-parent</artifactId>
         <groupId>ie.bitstep.mango</groupId>
-        <version>0.99.0</version>
+        <version>0.99.1-SNAPSHOT</version>
         <relativePath>../mango4j-spring-parent/pom.xml</relativePath>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>mango4j-spring-aop</artifactId>
+    <name>mango4j-spring-aop</name>
+    <description>Spring AOP helpers: method metadata, named and modifiable parameters, proxy access and proxy building</description>
 
 <build>
         <plugins>

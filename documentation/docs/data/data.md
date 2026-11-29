@@ -14,14 +14,14 @@ limit. A standard `PageRequest` can only start at `pageNumber * pageSize`, so it
 ### Add the dependency
 
 ```groovy
-implementation("ie.bitstep.mango:mango4j-spring-data:0.99.0-SNAPSHOT")
+implementation("ie.bitstep.mango:mango4j-spring-data:0.99.1-SNAPSHOT")
 ```
 
 ```xml
 <dependency>
     <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-data</artifactId>
-    <version>0.99.0-SNAPSHOT</version>
+    <version>0.99.1-SNAPSHOT</version>
 </dependency>
 ```
 

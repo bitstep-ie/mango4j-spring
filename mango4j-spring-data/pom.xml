@@ -7,12 +7,13 @@
     <parent>
         <groupId>ie.bitstep.mango</groupId>
         <artifactId>mango4j-spring-parent</artifactId>
-        <version>0.99.0</version>
+        <version>0.99.1-SNAPSHOT</version>
         <relativePath>../mango4j-spring-parent/pom.xml</relativePath>
     </parent>
 
     <artifactId>mango4j-spring-data</artifactId>
     <name>mango4j-spring-data</name>
+    <description>Spring Data helpers, such as a Pageable described by a row offset and limit</description>
     <packaging>jar</packaging>
 
     <dependencyManagement>

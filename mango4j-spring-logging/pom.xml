@@ -7,12 +7,13 @@
     <parent>
         <groupId>ie.bitstep.mango</groupId>
         <artifactId>mango4j-spring-parent</artifactId>
-        <version>0.99.0</version>
+        <version>0.99.1-SNAPSHOT</version>
         <relativePath>../mango4j-spring-parent/pom.xml</relativePath>
     </parent>
 
     <artifactId>mango4j-spring-logging</artifactId>
     <name>mango4j-spring-logging</name>
+    <description>Spring AOP structured logging: @LoggableMethod, exception logging, diagnostic context and web populators</description>
     <packaging>jar</packaging>
 
     <build>

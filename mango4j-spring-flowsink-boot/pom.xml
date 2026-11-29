@@ -7,13 +7,14 @@
     <parent>
         <groupId>ie.bitstep.mango</groupId>
         <artifactId>mango4j-spring-parent</artifactId>
-        <version>0.99.0</version>
+        <version>0.99.1-SNAPSHOT</version>
         <relativePath>../mango4j-spring-parent/pom.xml</relativePath>
     </parent>
 
     <artifactId>mango4j-spring-flowsink-boot</artifactId>
     <packaging>jar</packaging>
     <name>mango4j-spring-flowsink-boot</name>
+    <description>Spring Boot auto-configuration for FlowSink</description>
 
     <dependencies>
         <dependency>
