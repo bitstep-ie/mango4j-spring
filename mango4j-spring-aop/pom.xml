@@ -11,6 +11,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>mango4j-spring-aop</artifactId>
+    <name>mango4j-spring-aop</name>
+    <description>Spring AOP helpers: method metadata, named and modifiable parameters, proxy access and proxy building</description>
 
 <build>
         <plugins>
