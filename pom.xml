@@ -6,7 +6,7 @@
 
     <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-reactor</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
     <name>Mango4j Spring Reactor</name>
     <description>Reactor POM for the mango4j-spring modules (not published)</description>
