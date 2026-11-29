@@ -23,3 +23,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           commitish: main
+          # Pin the next release until it is published. Remove this line afterwards so the drafter goes back to
+          # working the version out from labels (see version-resolver in .github/release-drafter.yml).
+          version: 0.99.0
