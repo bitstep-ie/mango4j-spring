@@ -17,14 +17,14 @@ exposed proxy for its own aspects.
 ### Add the dependency
 
 ```groovy
-implementation("ie.bitstep.mango:mango4j-spring-aop:0.99.0-SNAPSHOT")
+implementation("ie.bitstep.mango:mango4j-spring-aop:0.99.1-SNAPSHOT")
 ```
 
 ```xml
 <dependency>
     <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-aop</artifactId>
-    <version>0.99.0-SNAPSHOT</version>
+    <version>0.99.1-SNAPSHOT</version>
 </dependency>
 ```
 
