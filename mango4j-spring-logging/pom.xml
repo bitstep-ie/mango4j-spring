@@ -13,6 +13,7 @@
 
     <artifactId>mango4j-spring-logging</artifactId>
     <name>mango4j-spring-logging</name>
+    <description>Spring AOP structured logging: @LoggableMethod, exception logging, diagnostic context and web populators</description>
     <packaging>jar</packaging>
 
     <build>

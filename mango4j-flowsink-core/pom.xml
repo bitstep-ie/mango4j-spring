@@ -20,6 +20,7 @@
     </properties>
     <packaging>jar</packaging>
     <name>mango4j-flowsink-core</name>
+    <description>Framework-free FlowSink core: flow context, events and sink dispatch</description>
 
     <build>
         <plugins>
