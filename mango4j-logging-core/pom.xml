@@ -23,7 +23,7 @@
         <mango4j.version>1.0.0</mango4j.version>
         <jackson-databind.version>3.1.7</jackson-databind.version>
         <commons-lang3.version>3.20.0</commons-lang3.version>
-        <hibernate.version>7.2.1.Final</hibernate.version>
+        <hibernate.version>7.4.17.Final</hibernate.version>
         <lombok.version>1.18.48</lombok.version>
         <maven.jar.plugin>3.5.1</maven.jar.plugin>
     </properties>
