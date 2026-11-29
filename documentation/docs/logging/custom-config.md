@@ -73,3 +73,35 @@ public class MangoLoggingConfig {
 
 See [exception logging](exception-logging.md#global-rules) for how the rules combine with `@OnException` and
 `logException`.
+
+## Aspect ordering
+
+`AspectLogger`, the aspect behind `@LoggableMethod`, is ordered at `Ordered.HIGHEST_PRECEDENCE`
+(`Integer.MIN_VALUE`, exposed as `AspectLogger.ORDER`). A lower number runs first and wraps the ones after it, so the
+logging aspect is outermost: one log entry covers the whole call, including the other aspects, and it still sees an
+exception they throw.
+
+To place one of your own aspects relative to it, use the constant. `@Order` and the `Ordered` interface are
+equivalent, so use whichever suits the class:
+
+```java
+@Aspect
+@Component
+@Order(AspectLogger.ORDER + 1)          // runs just inside the logging aspect
+public class AuditAspect { ... }
+```
+
+```java
+@Aspect
+@Component
+public class AuditAspect implements Ordered {
+    @Override
+    public int getOrder() {
+        return AspectLogger.ORDER + 1;
+    }
+}
+```
+
+An aspect with no order runs last, inside everything else. If a class has both, `Ordered.getOrder()` is used and
+`@Order` is ignored. [FlowSink's](../flowsink/flowsink.md#ordering) `FlowAspect` sits at `HIGHEST_PRECEDENCE + 1`, directly inside
+the logging aspect when both are present.
