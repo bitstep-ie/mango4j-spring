@@ -18,8 +18,19 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Version the poms are heading for
+        id: pom
+        run: echo "version=$(.github/scripts/pom-release-version.sh)" >> "$GITHUB_OUTPUT"
+
       - uses: release-drafter/release-drafter@267d2e0268deae5d44f3ba5029dd4d6e85f9d52d # v6 - Using full commit sha to avoid security hotspot
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           commitish: main
+          # Release what the poms are heading for (root version without -SNAPSHOT); empty means work it out from labels
+          version: ${{ steps.pom.outputs.version }}

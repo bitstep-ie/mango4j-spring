@@ -18,10 +18,22 @@ jobs:
       tag: ${{ steps.drafter.outputs.tag_name }}
       name: ${{steps.drafter.outputs.name}}
     steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Version the poms are heading for
+        id: pom
+        run: echo "version=$(.github/scripts/pom-release-version.sh)" >> "$GITHUB_OUTPUT"
+
       - uses: release-drafter/release-drafter@267d2e0268deae5d44f3ba5029dd4d6e85f9d52d # v6 - Using full commit sha to avoid security hotspot
         id: drafter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Same as release-drafter.yml: the version the poms are heading for
+          version: ${{ steps.pom.outputs.version }}
 
 
   run:

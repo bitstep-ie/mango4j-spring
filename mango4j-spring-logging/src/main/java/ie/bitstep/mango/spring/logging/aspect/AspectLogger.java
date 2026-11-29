@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +20,11 @@ import static ie.bitstep.mango.spring.logging.aspect.AspectLogger.ORDER;
 @RequiredArgsConstructor
 public class AspectLogger {
 	private final AspectLoggerDelegate delegate;
-	public static final int ORDER = Integer.MIN_VALUE;
+	/**
+	 * The aspect runs outside every other aspect (lowest number, highest precedence), so one log entry covers the
+	 * whole call. Use it as the reference to order your own aspects: {@code ORDER + 1} runs just inside this one.
+	 */
+	public static final int ORDER = Ordered.HIGHEST_PRECEDENCE;
 
 	@Around("execution(@ie.bitstep.mango.logging.annotations.LoggableMethod * *(..))")
 	public Object interceptLoggableMethod(ProceedingJoinPoint joinPoint) throws Throwable {        // NOSONAR
