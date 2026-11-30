@@ -59,6 +59,9 @@
                 <artifactId>central-publishing-maven-plugin</artifactId>
                 <configuration>
                     <autoPublish>true</autoPublish>
+                    <!-- The parent waits for "published", which Central can take longer than the plugin's 30 minute poll
+                         to reach, failing a build that was fine. Stop at "validated": autoPublish releases it from there. -->
+                    <waitUntil>validated</waitUntil>
                 </configuration>
             </plugin>
 
