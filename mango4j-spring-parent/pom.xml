@@ -25,6 +25,9 @@
         <maven.jar.plugin>3.5.1</maven.jar.plugin>
         <maven.dependency.plugin>3.9.0</maven.dependency.plugin>
 
+        <!-- JaCoCo's prepare-agent fills this in; the surefire argLine appends to it so coverage is not lost -->
+        <argLine></argLine>
+
         <!--    Dependencies versions    -->
         <spring-boot.version>4.1.2</spring-boot.version>
         <commons-collections4.version>4.6.0</commons-collections4.version>
@@ -66,7 +69,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <!-- Mockito as an explicit agent: dynamic self-attach is deprecated and breaks on modern JDKs -->
-                    <argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
                 </configuration>
             </plugin>
 
