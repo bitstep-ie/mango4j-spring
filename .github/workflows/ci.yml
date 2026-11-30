@@ -34,6 +34,31 @@ jobs:
         if: github.event_name == 'push'
         uses: advanced-security/maven-dependency-submission-action@b275d12641ac2d2108b2cbb7598b154ad2f2cee8 # v5.0.0 - Using full commit sha to avoid security hotspot
 
+      # SonarCloud project bitstep-ie_mango4j-spring. Skipped (not failed) when SONAR_TOKEN is not available,
+      # which is the case for pull requests from forks and Dependabot.
+      - name: SonarCloud scan
+        if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          PR_ID: ${{ github.event.pull_request.number }}
+          PR_BRANCH: ${{ github.head_ref }}
+          PR_BASE: ${{ github.base_ref }}
+        run: |
+          if [ -z "$SONAR_TOKEN" ]; then
+            echo "SONAR_TOKEN is not available, skipping the SonarCloud scan"
+            exit 0
+          fi
+          ARGS="-Dsonar.projectKey=bitstep-ie_mango4j-spring -Dsonar.organization=bitstep-ie \
+            -Dsonar.host.url=${SONAR_HOST_URL:-https://sonarcloud.io} -Dsonar.token=${SONAR_TOKEN} \
+            -Dsonar.coverage.exclusions=**/test/**"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ARGS="$ARGS -Dsonar.pullrequest.key=$PR_ID -Dsonar.pullrequest.branch=$PR_BRANCH -Dsonar.pullrequest.base=$PR_BASE"
+          else
+            ARGS="$ARGS -Dsonar.branch.name=${GITHUB_REF_NAME}"
+          fi
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar $ARGS
+
   docs:
     runs-on: ubuntu-latest
     permissions:
