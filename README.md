@@ -1,5 +1,37 @@
 # mango4j-spring
 
+[![CI](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/ci.yml/badge.svg)](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/codeql.yml/badge.svg)](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/codeql.yml)
+[![Dependabot](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/dependabot/dependabot-updates)
+[![Maven Central](https://img.shields.io/maven-central/v/ie.bitstep.mango/mango4j-spring-logging)](https://central.sonatype.com/namespace/ie.bitstep.mango)
+
+<br />
+<div align="center">
+    <a href="https://github.com/bitstep-ie/mango4j-spring">
+    <picture>
+        <source srcset="documentation/docs/assets/mango-with-text-black.png" media="(prefers-color-scheme: light)">
+        <source srcset="documentation/docs/assets/mango-with-text-white.png" media="(prefers-color-scheme: dark)">
+        <img src="documentation/docs/assets/mango-with-text-black.png" alt="mango Logo">
+    </picture>
+    </a>
+    <h3 align="center">mango4j-spring</h3>
+    <p align="center">
+        Spring Boot support libraries for mango4j
+        <br />
+        <a href="https://bitstep-ie.github.io/mango4j-spring/latest/"><strong>📚 Explore the docs »</strong></a>
+        <br />
+        <br />
+        <a href="https://github.com/bitstep-ie/mango4j-spring/issues/new?template=bug_report.md">
+            🐛 Report Bug
+        </a>
+        &middot;
+        <a href="https://github.com/bitstep-ie/mango4j-spring/issues/new?template=feature_request.md">
+            💡 Request Feature
+        </a>
+    </p>
+</div>
+<br />
+
 Spring Boot support libraries, built on the plain-Java [mango4j](https://github.com/bitstep-ie/mango4j)
 modules. Everything here shares one version (currently `0.99.3-SNAPSHOT`), and you depend only on
 the artifacts you need.
@@ -25,7 +57,7 @@ Naming rule across both repositories: `mango4j-*` is plain Java, `mango4j-spring
 </dependency>
 ```
 
-See the [documentation](documentation/docs/index.md) for each module.
+See the [documentation site](https://bitstep-ie.github.io/mango4j-spring/latest/) for each module (sources in [documentation/docs](documentation/docs/index.md)).
 
 ## Contributions
 
