@@ -5,7 +5,7 @@
     <parent>
         <artifactId>mango4j-spring-parent</artifactId>
         <groupId>ie.bitstep.mango</groupId>
-        <version>0.99.3-SNAPSHOT</version>
+        <version>0.99.3</version>
         <relativePath>../mango4j-spring-parent/pom.xml</relativePath>
     </parent>
     <modelVersion>4.0.0</modelVersion>
