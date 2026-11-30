@@ -30,6 +30,10 @@ jobs:
       - name: Build with Maven
         run: mvn -B install --file pom.xml
 
+      - name: Coverage summary
+        if: always()
+        run: .github/scripts/coverage-summary.sh >> "$GITHUB_STEP_SUMMARY"
+
       - name: Update dependency graph
         if: github.event_name == 'push'
         uses: advanced-security/maven-dependency-submission-action@b275d12641ac2d2108b2cbb7598b154ad2f2cee8 # v5.0.0 - Using full commit sha to avoid security hotspot
