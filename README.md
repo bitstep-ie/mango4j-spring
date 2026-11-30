@@ -1,5 +1,10 @@
 # mango4j-spring
 
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=bitstep-ie_mango4j-spring&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=bitstep-ie_mango4j-spring)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=bitstep-ie_mango4j-spring&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=bitstep-ie_mango4j-spring)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=bitstep-ie_mango4j-spring&metric=coverage)](https://sonarcloud.io/summary/new_code?id=bitstep-ie_mango4j-spring)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=bitstep-ie_mango4j-spring&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=bitstep-ie_mango4j-spring)
+
 [![CI](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/ci.yml/badge.svg)](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/codeql.yml/badge.svg)](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/codeql.yml)
 [![Dependabot](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/bitstep-ie/mango4j-spring/actions/workflows/dependabot/dependabot-updates)
