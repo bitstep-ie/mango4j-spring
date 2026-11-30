@@ -34,6 +34,8 @@
         <!-- The mango4j parent signs on every verify; only the publish profile turns that on -->
         <gpg.skip>true</gpg.skip>
         <mango4j.version>1.0.0</mango4j.version>
+        <!-- Minimum line coverage per module (lowest today: mango4j-logging-core at 77%) -->
+        <coverage.minimum.line>0.75</coverage.minimum.line>
     </properties>
 
     <modules>
@@ -58,6 +60,36 @@
                 <configuration>
                     <autoPublish>true</autoPublish>
                 </configuration>
+            </plugin>
+
+            <!-- Fail the build when a module's line coverage drops below the floor. The mango4j parent already runs
+                 JaCoCo; modules without tests have no data file, so the check skips them. Raise the floor as coverage grows. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>coverage-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${coverage.minimum.line}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <!-- mango4j 1.0.0 parent expects checkstyle.xml in each module; use the one at the repo root -->
