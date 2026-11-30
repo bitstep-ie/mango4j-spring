@@ -12,9 +12,8 @@
         <relativePath/>
     </parent>
 
-    <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-reactor</artifactId>
-    <version>0.99.1</version>
+    <version>0.99.3-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Mango4j Spring Reactor</name>
     <description>Parent and reactor POM for the mango4j-spring modules: the one place the version is set (this POM is not published)</description>
@@ -52,6 +51,15 @@
 
     <build>
         <plugins>
+            <!-- The mango4j parent validates the bundle but leaves it waiting for a manual publish on Central -->
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <configuration>
+                    <autoPublish>true</autoPublish>
+                </configuration>
+            </plugin>
+
             <!-- mango4j 1.0.0 parent expects checkstyle.xml in each module; use the one at the repo root -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

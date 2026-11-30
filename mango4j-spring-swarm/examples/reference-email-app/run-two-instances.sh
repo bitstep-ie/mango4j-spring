@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APP_JAR="${SCRIPT_DIR}/target/mango-swarm-reference-email-app-0.1.0-SNAPSHOT.jar"
+APP_JAR="${SCRIPT_DIR}/target/mango4j-spring-swarm-reference-email-app-0.99.3-SNAPSHOT.jar"
 
 echo "Running clean install from parent project..."
 (

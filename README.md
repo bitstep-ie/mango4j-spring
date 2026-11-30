@@ -1,7 +1,7 @@
 # mango4j-spring
 
 Spring Boot support libraries, built on the plain-Java [mango4j](https://github.com/bitstep-ie/mango4j)
-modules. Everything here shares one version (currently `0.99.1-SNAPSHOT`), and you depend only on
+modules. Everything here shares one version (currently `0.99.3-SNAPSHOT`), and you depend only on
 the artifacts you need.
 
 Group ID: `ie.bitstep.mango`
@@ -21,7 +21,7 @@ Naming rule across both repositories: `mango4j-*` is plain Java, `mango4j-spring
 <dependency>
     <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-logging</artifactId>
-    <version>0.99.1-SNAPSHOT</version>
+    <version>0.99.3-SNAPSHOT</version>
 </dependency>
 ```
 
