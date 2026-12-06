@@ -12,7 +12,7 @@ In order to make use of the library, you need to import the following dependency
 #### Gradle Dependency
 
 ```groovy
-implementation("ie.bitstep.mango:mango4j-spring-logging:0.99.3-SNAPSHOT")
+implementation("ie.bitstep.mango:mango4j-spring-logging:0.99.3")
 ```
 
 #### Maven Dependency
@@ -21,7 +21,7 @@ implementation("ie.bitstep.mango:mango4j-spring-logging:0.99.3-SNAPSHOT")
 <dependency>
     <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-logging</artifactId>
-    <version>0.99.3-SNAPSHOT</version>
+    <version>0.99.3</version>
 </dependency>
 ```
 

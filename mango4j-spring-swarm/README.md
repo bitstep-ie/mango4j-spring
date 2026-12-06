@@ -78,7 +78,7 @@ Add the library:
 <dependency>
     <groupId>ie.bitstep.mango</groupId>
     <artifactId>mango4j-spring-swarm</artifactId>
-    <version>0.99.3-SNAPSHOT</version>
+    <version>0.99.3</version>
 </dependency>
 ```
 
