@@ -18,7 +18,7 @@
 
     <properties>
         <testcontainers.version>2.0.5</testcontainers.version>
-        <jackson-databind.version>3.1.7</jackson-databind.version>
+        <jackson-databind.version>3.3.0</jackson-databind.version>
         <flyway.version>11.20.3</flyway.version>
         <postgresql.version>42.7.13</postgresql.version>
     </properties>
