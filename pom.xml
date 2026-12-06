@@ -13,7 +13,7 @@
     </parent>
 
     <artifactId>mango4j-spring-reactor</artifactId>
-    <version>0.99.3</version>
+    <version>0.99.4-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>Mango4j Spring Reactor</name>
     <description>Parent and reactor POM for the mango4j-spring modules: the one place the version is set (this POM is not published)</description>
