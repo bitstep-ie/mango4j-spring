@@ -11,7 +11,7 @@
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <spring-boot.version>3.5.15</spring-boot.version>
-    <mango4j-spring-swarm.version>0.99.3-SNAPSHOT</mango4j-spring-swarm.version>
+    <mango4j-spring-swarm.version>0.99.3</mango4j-spring-swarm.version>
   </properties>
   <dependencyManagement>
     <dependencies>
